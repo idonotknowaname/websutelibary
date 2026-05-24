@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>our songs</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Playfair+Display:ital@1&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { overflow-x: hidden; }
+body {
+    background: #0a0814;
+    color: #fff;
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background 1.6s ease;
+}
+
+/* ── LOADER ── */
+#loader {
+    position: fixed; inset: 0;
+    background: #0a0814;
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hide { opacity: 0; visibility: hidden; }
+.vinyl-loader {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, #d4726a 0%, #d4726a 18%, #1a1a1a 19%, #1a1a1a 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05),
+                inset 0 0 30px rgba(0,0,0,0.6);
+    animation: spinload 1.2s linear infinite;
+    position: relative;
+}
+.vinyl-loader::after {
+    content: '';
+    position: absolute; inset: 25%;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow:
+        inset 0 0 0 4px rgba(0,0,0,0.3),
+        0 0 0 4px rgba(255,255,255,0.05);
+}
+@keyframes spinload { to { transform: rotate(360deg); } }
+.load-txt {
+    margin-top: 22px;
+    font-family: 'Caveat', cursive;
+    color: rgba(255,255,255,0.6);
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+}
+
+/* ── BACKGROUND PARTICLES ── */
+#bg {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+.note {
+    position: absolute;
+    color: rgba(255,255,255,0.18);
+    font-size: 1.5rem;
+    animation: floatNote linear infinite;
+    opacity: 0;
+}
+@keyframes floatNote {
+    0%   { opacity: 0; transform: translateY(110vh) rotate(-15deg); }
+    20%  { opacity: 1; }
+    80%  { opacity: 0.8; }
+    100% { opacity: 0; transform: translateY(-10vh) rotate(15deg); }
+}
+
+/* tint overlay that changes per song */
+#tint {
+    position: fixed; inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 40%, rgba(212,114,106,0.15), transparent 60%);
+    transition: background 1.6s ease;
+}
+
+/* ── CONTAINER ── */
+.wrap {
+    position: relative;
+    z-index: 5;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 70px 24px 120px;
+}
+
+.top-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 50px;
+}
+.nav-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 40px;
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    backdrop-filter: blur(10px);
+    transition: background 0.3s, transform 0.3s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.18); transform: translateY(-2px); }
+
+.title-wrap { text-align: center; }
+.title {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(2.8rem, 7vw, 4.5rem);
+    color: #fff;
+    font-weight: 700;
+    line-height: 1;
+}
+.subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: rgba(255,255,255,0.55);
+    font-size: 1rem;
+    margin-top: 8px;
+    letter-spacing: 1.5px;
+}
+
+/* ── VINYL PLAYER ── */
+.player {
+    margin: 60px auto 40px;
+    max-width: 540px;
+    position: relative;
+    aspect-ratio: 1;
+}
+
+/* turntable base */
+.turntable {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #2a1d2e, #1a1024);
+    border-radius: 16px;
+    box-shadow:
+        0 30px 80px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.05),
+        0 0 60px var(--glow, rgba(212,114,106,0.3));
+    transition: box-shadow 1.6s ease;
+}
+
+/* vinyl record */
+.vinyl {
+    position: absolute;
+    top: 8%; left: 8%;
+    width: 84%; height: 84%;
+    border-radius: 50%;
+    background:
+        repeating-radial-gradient(circle, #0a0a0a 0px, #0a0a0a 1px, #1a1a1a 2px, #1a1a1a 3px),
+        #0a0a0a;
+    box-shadow:
+        inset 0 0 0 3px #050505,
+        inset 0 0 40px rgba(0,0,0,0.8),
+        0 5px 20px rgba(0,0,0,0.5);
+    animation: spinVinyl 4s linear infinite;
+    transition: animation-duration 0.5s;
+}
+@keyframes spinVinyl { to { transform: rotate(360deg); } }
+.vinyl.paused { animation-play-state: paused; }
+
+.vinyl::before {
+    content: '';
+    position: absolute; inset: 30%;
+    border-radius: 50%;
+    background: var(--label, linear-gradient(135deg, #d4726a, #9e4040));
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.1), inset 0 -2px 4px rgba(0,0,0,0.3);
+    transition: background 0.8s ease;
+}
+
+.vinyl::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: #0a0814;
+    box-shadow: 0 0 0 2px #0a0814;
+}
+
+/* label text overlay */
+.label-overlay {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    text-align: center;
+    pointer-events: none;
+    z-index: 3;
+    width: 22%;
+    color: rgba(255,255,255,0.85);
+    font-family: 'Caveat', cursive;
+    font-size: 0.7rem;
+    line-height: 1.2;
+}
+
+/* tonearm */
+.tonearm {
+    position: absolute;
+    top: 3%;
+    right: 3%;
+    width: 38%;
+    height: 60%;
+    transform-origin: 90% 10%;
+    transform: rotate(-30deg);
+    transition: transform 1.2s cubic-bezier(0.4,0,0.2,1);
+    z-index: 4;
+    pointer-events: none;
+}
+.tonearm.playing { transform: rotate(0deg); }
+.arm-pivot {
+    position: absolute;
+    top: 0; right: 0;
+    width: 28px; height: 28px;
+    background: radial-gradient(circle at 35% 35%, #888, #444);
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+.arm-stick {
+    position: absolute;
+    top: 14px; right: 14px;
+    width: 70%;
+    height: 4px;
+    background: linear-gradient(90deg, #999, #ccc);
+    transform-origin: right center;
+    transform: rotate(50deg);
+    border-radius: 2px;
+}
+.arm-head {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 22px; height: 28px;
+    background: linear-gradient(135deg, #333, #111);
+    border-radius: 4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+}
+
+/* ── CURRENT SONG INFO ── */
+.now-playing {
+    text-align: center;
+    margin: 20px auto 30px;
+    min-height: 110px;
+}
+.np-song {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 700;
+    color: #fff;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.np-artist {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--accent, #d4726a);
+    margin-top: 4px;
+    transition: color 1.6s ease;
+}
+.np-note {
+    font-family: 'Caveat', cursive;
+    color: rgba(255,255,255,0.7);
+    font-size: 1.15rem;
+    margin-top: 14px;
+    max-width: 480px;
+    margin-left: auto; margin-right: auto;
+    line-height: 1.5;
+    transition: opacity 0.5s ease;
+}
+
+.np-fade { opacity: 0; transform: translateY(8px); }
+
+/* ── TRACK LIST ── */
+.tracks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-top: 50px;
+}
+.track {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 14px;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+}
+.track::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    z-index: 0;
+}
+.track:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.2); }
+.track:hover::before { opacity: 0.18; }
+.track.active::before { opacity: 0.3; }
+.track.active { border-color: rgba(255,255,255,0.35); box-shadow: 0 0 30px var(--glow, rgba(212,114,106,0.25)); }
+
+.track-num {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--c1), var(--c2));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Caveat', cursive;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    position: relative; z-index: 1;
+}
+.track-info { position: relative; z-index: 1; min-width: 0; }
+.track-title {
+    font-family: 'Caveat', cursive;
+    font-size: 1.2rem;
+    color: #fff;
+    line-height: 1.1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.track-artist {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.55);
+    margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* equalizer (active track) */
+.eq {
+    margin-left: auto;
+    display: flex; gap: 2px; align-items: flex-end;
+    height: 18px;
+    opacity: 0;
+    position: relative; z-index: 1;
+}
+.track.active .eq { opacity: 1; }
+.eq span {
+    width: 3px;
+    background: #fff;
+    border-radius: 2px;
+    animation: eqBar 1s ease-in-out infinite;
+}
+.eq span:nth-child(1) { height: 30%; animation-delay: 0s; }
+.eq span:nth-child(2) { height: 80%; animation-delay: 0.15s; }
+.eq span:nth-child(3) { height: 50%; animation-delay: 0.3s; }
+.eq span:nth-child(4) { height: 90%; animation-delay: 0.45s; }
+@keyframes eqBar {
+    0%,100% { transform: scaleY(0.4); }
+    50%      { transform: scaleY(1); }
+}
+
+/* ── VISUALIZER BARS (bottom of page) ── */
+.visualizer {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 80px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    padding: 0 20px;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.4;
+    transition: opacity 0.6s;
+}
+.visualizer.live { opacity: 0.7; }
+.visualizer span {
+    width: 4px;
+    background: linear-gradient(180deg, var(--accent, #d4726a), transparent);
+    border-radius: 2px;
+    animation: viz ease-in-out infinite;
+    height: 10px;
+}
+@keyframes viz {
+    0%,100% { height: 5px; opacity: 0.3; }
+    50%      { height: var(--h, 60px); opacity: 0.9; }
+}
+
+/* mood word */
+.mood-word {
+    position: absolute;
+    font-family: 'Caveat', cursive;
+    font-size: 2rem;
+    color: var(--accent, #d4726a);
+    opacity: 0;
+    pointer-events: none;
+    animation: moodFloat 4s ease-out forwards;
+    z-index: 4;
+}
+@keyframes moodFloat {
+    0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+    20%  { opacity: 1; transform: translate(-50%, -40px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -160px) scale(1.4); }
+}
+
+/* footer link */
+.foot-row {
+    text-align: center;
+    margin-top: 40px;
+}
+
+@media (max-width: 600px) {
+    .player { max-width: 90vw; }
+    .top-nav { flex-direction: column; gap: 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+    <div class="vinyl-loader"></div>
+    <div class="load-txt">loading our songs...</div>
+</div>
+
+<div id="bg"></div>
+<div id="tint"></div>
+
+<div class="wrap">
+
+    <div class="top-nav">
+        <a href="index.html" class="nav-btn">← our garden</a>
+        <a href="moon.html" class="nav-btn">to the moon 🌙</a>
+    </div>
+
+    <div class="title-wrap">
+        <h1 class="title">our songs 🎵</h1>
+        <p class="subtitle">every song that ever made me think of you</p>
+    </div>
+
+    <!-- player -->
+    <div class="player">
+        <div class="turntable"></div>
+        <div class="vinyl" id="vinyl"></div>
+        <div class="label-overlay" id="label">tap a track</div>
+        <div class="tonearm" id="arm">
+            <div class="arm-stick"></div>
+            <div class="arm-pivot"></div>
+            <div class="arm-head"></div>
+        </div>
+    </div>
+
+    <!-- now playing info -->
+    <div class="now-playing">
+        <div class="np-song" id="npSong">pick a song</div>
+        <div class="np-artist" id="npArtist">to remember us</div>
+        <div class="np-note" id="npNote">every one of these reminds me of you in a different way</div>
+    </div>
+
+    <!-- track list -->
+    <div class="tracks" id="tracks"></div>
+
+    <div class="foot-row">
+        <a href="index.html" class="nav-btn">back to our garden 🌸</a>
+    </div>
+</div>
+
+<!-- visualizer -->
+<div class="visualizer" id="viz"></div>
+
+<script>
+// ── Songs data ──
+const songs = [
+    {
+        title: 'girl of my dreams',
+        artist: 'guti',
+        note: 'every word of this song is what you are to me you are literally the girl of my dreams and i still cant believe i got to call you mine',
+        c1: '#ff9bb0', c2: '#c9749e',
+        accent: '#ffb0c4',
+        bgTint: 'radial-gradient(circle at 50% 40%, rgba(255,155,176,0.18), transparent 60%)',
+        bg: '#1a0c18',
+        glow: 'rgba(255,155,176,0.4)',
+        moodWords: ['dream', 'mine', 'forever', '♡']
+    },
+    {
+        title: 'crystal castles',
+        artist: 'crystal castles',
+        note: 'cold and electric and beautiful just like the way i felt the first time you smiled at me',
+        c1: '#9b7fb5', c2: '#5a3a8a',
+        accent: '#c4a8d4',
+        bgTint: 'radial-gradient(circle at 50% 40%, rgba(155,127,181,0.22), transparent 60%)',
+        bg: '#0d0820',
+        glow: 'rgba(155,127,181,0.4)',
+        moodWords: ['echo', 'electric', 'glow', '✦']
+    },
+    {
+        title: 'surf curse',
+        artist: 'surf curse',
+        note: 'the soundtrack to every late night call we ever had and every time i pretended not to fall asleep',
+        c1: '#ff8a65', c2: '#26a69a',
+        accent: '#ffab91',
+        bgTint: 'radial-gradient(circle at 50% 40%, rgba(255,138,101,0.18), transparent 60%)',
+        bg: '#0f1a1c',
+        glow: 'rgba(255,138,101,0.4)',
+        moodWords: ['surf', 'dream', 'us', '~']
+    },
+    {
+        title: '16 mirrors',
+        artist: '—',
+        note: 'i could see you in every mirror i looked into and honestly i still can',
+        c1: '#b0bec5', c2: '#78909c',
+        accent: '#cfd8dc',
+        bgTint: 'radial-gradient(circle at 50% 40%, rgba(176,190,197,0.15), transparent 60%)',
+        bg: '#101418',
+        glow: 'rgba(176,190,197,0.3)',
+        moodWords: ['reflect', 'you', 'still', '◊']
+    },
+    {
+        title: 'swing lynn',
+        artist: 'harmless',
+        note: 'our slow song the one i would slow dance to with you in my room with the lights off if i ever got the chance again',
+        c1: '#ffcc80', c2: '#d4726a',
+        accent: '#ffd180',
+        bgTint: 'radial-gradient(circle at 50% 40%, rgba(255,204,128,0.2), transparent 60%)',
+        bg: '#1a1208',
+        glow: 'rgba(255,204,128,0.4)',
+        moodWords: ['slow', 'sway', 'close', '♡']
+    }
+];
+
+// ── Background notes ──
+const bg = document.getElementById('bg');
+const noteChars = ['♪','♫','♬','♩'];
+function spawnNote() {
+    const n = document.createElement('div');
+    n.classList.add('note');
+    n.textContent = noteChars[Math.floor(Math.random()*noteChars.length)];
+    n.style.left = Math.random()*100 + '%';
+    n.style.fontSize = (Math.random()*1.5 + 1) + 'rem';
+    n.style.animationDuration = (Math.random()*8 + 8) + 's';
+    n.style.animationDelay = Math.random()*3 + 's';
+    bg.appendChild(n);
+    setTimeout(() => n.remove(), 18000);
+}
+for (let i = 0; i < 12; i++) setTimeout(spawnNote, i * 600);
+setInterval(spawnNote, 1400);
+
+// ── Visualizer bars ──
+const viz = document.getElementById('viz');
+for (let i = 0; i < 80; i++) {
+    const b = document.createElement('span');
+    b.style.setProperty('--h', (Math.random()*60 + 20) + 'px');
+    b.style.animationDuration = (Math.random()*0.6 + 0.4) + 's';
+    b.style.animationDelay = Math.random()*1 + 's';
+    viz.appendChild(b);
+}
+
+// ── Build track list ──
+const tracksEl = document.getElementById('tracks');
+songs.forEach((s, i) => {
+    const t = document.createElement('div');
+    t.classList.add('track');
+    t.style.setProperty('--c1', s.c1);
+    t.style.setProperty('--c2', s.c2);
+    t.innerHTML = `
+        <div class="track-num">${(i+1).toString().padStart(2,'0')}</div>
+        <div class="track-info">
+            <div class="track-title">${s.title}</div>
+            <div class="track-artist">${s.artist}</div>
+        </div>
+        <div class="eq"><span></span><span></span><span></span><span></span></div>
+    `;
+    t.addEventListener('click', () => playSong(i));
+    tracksEl.appendChild(t);
+});
+
+// ── Play song ──
+const npSong   = document.getElementById('npSong');
+const npArtist = document.getElementById('npArtist');
+const npNote   = document.getElementById('npNote');
+const arm      = document.getElementById('arm');
+const vinyl    = document.getElementById('vinyl');
+const label    = document.getElementById('label');
+const tintEl   = document.getElementById('tint');
+const player   = document.querySelector('.player');
+let activeIdx  = -1;
+let moodInterval = null;
+
+function playSong(i) {
+    if (i === activeIdx) return;
+    const s = songs[i];
+    activeIdx = i;
+
+    // fade out current
+    [npSong, npArtist, npNote].forEach(e => e.classList.add('np-fade'));
+    arm.classList.remove('playing');
+
+    setTimeout(() => {
+        // swap text
+        npSong.textContent   = s.title;
+        npArtist.textContent = s.artist;
+        npNote.textContent   = s.note;
+        label.textContent    = s.title.split(' ').slice(0,3).join(' ');
+        [npSong, npArtist, npNote].forEach(e => e.classList.remove('np-fade'));
+
+        // colors
+        vinyl.style.setProperty('--label', `linear-gradient(135deg, ${s.c1}, ${s.c2})`);
+        document.documentElement.style.setProperty('--accent', s.accent);
+        document.documentElement.style.setProperty('--glow', s.glow);
+        document.body.style.background = s.bg;
+        tintEl.style.background = s.bgTint;
+
+        // update visualizer color
+        viz.classList.add('live');
+        viz.querySelectorAll('span').forEach(b => {
+            b.style.background = `linear-gradient(180deg, ${s.accent}, transparent)`;
+        });
+
+        // drop tonearm
+        setTimeout(() => arm.classList.add('playing'), 200);
+
+        // active class
+        document.querySelectorAll('.track').forEach((t,idx) => t.classList.toggle('active', idx === i));
+
+        // mood word burst
+        if (moodInterval) clearInterval(moodInterval);
+        const spawnMood = () => {
+            const w = document.createElement('div');
+            w.classList.add('mood-word');
+            w.textContent = s.moodWords[Math.floor(Math.random()*s.moodWords.length)];
+            const pr = player.getBoundingClientRect();
+            w.style.left = (Math.random()*pr.width + pr.left) + 'px';
+            w.style.top  = (pr.bottom - 40 + window.scrollY) + 'px';
+            w.style.color = s.accent;
+            document.body.appendChild(w);
+            setTimeout(() => w.remove(), 4000);
+        };
+        spawnMood();
+        moodInterval = setInterval(spawnMood, 2500);
+    }, 400);
+}
+
+// ── Loader fade out ──
+window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hide'), 800);
+});
+</script>
+<script src="track.js"></script>
+</body>
+</html>

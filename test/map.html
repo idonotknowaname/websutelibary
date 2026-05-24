@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>map of us</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Playfair+Display:ital@1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background: #d4b888;
+    color: #3a2010;
+    font-family: 'Caveat', cursive;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+/* aged parchment texture */
+body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+        radial-gradient(ellipse at 30% 20%, rgba(60,30,10,0.15) 0%, transparent 40%),
+        radial-gradient(ellipse at 70% 80%, rgba(60,30,10,0.18) 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 50%, rgba(180,140,80,0.1) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+}
+body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+        repeating-linear-gradient(0deg, transparent 0px, transparent 2px, rgba(80,40,15,0.025) 2px, rgba(80,40,15,0.025) 3px),
+        repeating-linear-gradient(90deg, transparent 0px, transparent 2px, rgba(80,40,15,0.02) 2px, rgba(80,40,15,0.02) 3px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ── LOADER ── */
+#loader {
+    position: fixed; inset: 0;
+    background: #d4b888;
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.8s, visibility 0.8s;
+}
+#loader.hide { opacity: 0; visibility: hidden; }
+.l-compass {
+    width: 90px; height: 90px;
+    border: 3px solid #6b4226;
+    border-radius: 50%;
+    position: relative;
+    animation: compassSpin 2s ease-in-out infinite;
+}
+@keyframes compassSpin {
+    0%,100% { transform: rotate(0deg); }
+    50%     { transform: rotate(180deg); }
+}
+.l-compass::before {
+    content: '';
+    position: absolute;
+    top: 8%; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 30px solid #9e4040;
+}
+.l-compass::after {
+    content: 'N';
+    position: absolute;
+    top: -22px; left: 50%;
+    transform: translateX(-50%);
+    color: #6b4226;
+    font-family: 'IM Fell English SC', serif;
+    font-weight: bold;
+}
+.l-txt {
+    margin-top: 24px;
+    color: #6b4226;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+}
+
+/* ── HEADER ── */
+.header {
+    padding: 40px 24px 20px;
+    text-align: center;
+    position: relative; z-index: 2;
+}
+.back {
+    position: absolute;
+    top: 22px; left: 22px;
+    background: rgba(255,240,200,0.6);
+    border: 1px solid rgba(120,80,40,0.4);
+    color: #6b4226;
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 40px;
+    font-size: 1rem;
+    backdrop-filter: blur(6px);
+}
+.back:hover { background: rgba(255,240,200,0.9); }
+
+.title {
+    font-family: 'IM Fell English SC', serif;
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    color: #6b2a1a;
+    line-height: 1;
+    text-shadow: 2px 2px 0 rgba(110,60,20,0.15);
+}
+.sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #6b4226;
+    font-size: 1.05rem;
+    margin-top: 8px;
+    letter-spacing: 1px;
+}
+
+/* ── MAP ── */
+.map-wrap {
+    max-width: 880px;
+    margin: 30px auto 0;
+    padding: 0 20px;
+    position: relative;
+    z-index: 2;
+}
+
+.map {
+    position: relative;
+    aspect-ratio: 4/3;
+    background:
+        radial-gradient(ellipse at 30% 40%, #a3c882 0%, transparent 30%),
+        radial-gradient(ellipse at 70% 60%, #c9b88e 0%, transparent 35%),
+        radial-gradient(ellipse at 50% 80%, #8eb3d4 0%, transparent 25%),
+        linear-gradient(180deg, #e0c896 0%, #d4b070 100%);
+    border: 3px double #6b4226;
+    border-radius: 6px;
+    box-shadow:
+        0 25px 60px rgba(60,30,10,0.3),
+        inset 0 0 60px rgba(80,40,10,0.15);
+    overflow: hidden;
+}
+
+/* decorative compass on map */
+.compass {
+    position: absolute;
+    top: 14px; right: 14px;
+    width: 60px; height: 60px;
+    z-index: 2;
+    opacity: 0.55;
+}
+.compass svg { width: 100%; height: 100%; }
+
+/* dashed path */
+.path-svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+}
+.path-svg path {
+    stroke: #6b2a1a;
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+    fill: none;
+    opacity: 0.45;
+}
+
+/* x marks */
+.xspot {
+    position: absolute;
+    color: #9e4040;
+    font-family: 'IM Fell English SC', serif;
+    font-weight: bold;
+    font-size: 0.7rem;
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+/* legend labels (decorative) */
+.legend-label {
+    position: absolute;
+    font-family: 'IM Fell English SC', serif;
+    color: rgba(110,60,20,0.5);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+/* pin */
+.pin {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    cursor: pointer;
+    z-index: 4;
+    transition: transform 0.3s ease;
+}
+.pin:hover { transform: translate(-50%, -110%) scale(1.15); z-index: 10; }
+
+.pin-head {
+    width: 30px; height: 30px;
+    background: radial-gradient(circle at 35% 35%, #ff6b6b 0%, #9e2a2a 100%);
+    border-radius: 50%;
+    box-shadow:
+        0 4px 8px rgba(0,0,0,0.4),
+        inset 0 1px 0 rgba(255,255,255,0.3);
+    position: relative;
+    border: 2px solid #6b1818;
+    animation: pinBob 2s ease-in-out infinite;
+}
+@keyframes pinBob {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-3px); }
+}
+.pin-head::after {
+    content: '';
+    position: absolute;
+    top: 100%; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 14px solid #6b1818;
+}
+
+.pin-label {
+    position: absolute;
+    top: -30px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,248,220,0.95);
+    color: #4a2010;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid rgba(110,60,20,0.3);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+.pin:hover .pin-label { opacity: 1; }
+
+/* ── POP-UP CARD ── */
+.popup {
+    position: fixed;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(150%);
+    width: min(440px, 90vw);
+    background: linear-gradient(180deg, #fff8e8, #f0e3c4);
+    color: #4a2010;
+    padding: 24px 28px;
+    border-radius: 6px;
+    border: 2px solid #6b4226;
+    box-shadow: 0 25px 60px rgba(60,30,10,0.5);
+    z-index: 100;
+    transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.popup.show { transform: translateX(-50%) translateY(0); }
+
+.popup::before {
+    content: '';
+    position: absolute;
+    top: -8px; left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 60px; height: 18px;
+    background: rgba(199,80,80,0.55);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.popup-loc {
+    font-family: 'IM Fell English SC', serif;
+    color: #9e4040;
+    font-size: 0.85rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+.popup-title {
+    font-size: 1.6rem;
+    color: #6b2a1a;
+    margin: 6px 0 12px;
+    font-weight: 700;
+}
+.popup-body {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: #3a2010;
+}
+.close-popup {
+    position: absolute;
+    top: 10px; right: 14px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1.4rem;
+    color: #6b2a1a;
+}
+
+.foot {
+    text-align: center;
+    padding: 60px 20px 60px;
+    position: relative; z-index: 2;
+}
+.foot a {
+    color: #6b4226;
+    text-decoration: none;
+    background: rgba(255,240,200,0.6);
+    padding: 10px 24px;
+    border-radius: 50px;
+    border: 1px solid rgba(120,80,40,0.4);
+    font-size: 1.1rem;
+    margin: 0 6px;
+}
+.foot a:hover { background: rgba(255,240,200,0.95); }
+</style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="l-compass"></div>
+    <div class="l-txt">charting our story...</div>
+</div>
+
+<div class="header">
+    <a href="index.html" class="back">← our garden</a>
+    <h1 class="title">~ the map of us ~</h1>
+    <p class="sub">every place that ever held a memory of you and me</p>
+</div>
+
+<div class="map-wrap">
+    <div class="map" id="map">
+        <!-- compass -->
+        <div class="compass">
+            <svg viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="26" fill="none" stroke="#6b4226" stroke-width="1.5"/>
+                <circle cx="30" cy="30" r="20" fill="none" stroke="#6b4226" stroke-width="0.5"/>
+                <polygon points="30,8 25,30 30,28 35,30" fill="#9e4040"/>
+                <polygon points="30,52 25,30 30,32 35,30" fill="#6b4226"/>
+                <text x="30" y="6" font-family="IM Fell English SC" font-size="5" text-anchor="middle" fill="#6b2a1a">N</text>
+                <text x="30" y="58" font-family="IM Fell English SC" font-size="5" text-anchor="middle" fill="#6b2a1a">S</text>
+                <text x="56" y="32" font-family="IM Fell English SC" font-size="5" text-anchor="middle" fill="#6b2a1a">E</text>
+                <text x="4" y="32" font-family="IM Fell English SC" font-size="5" text-anchor="middle" fill="#6b2a1a">W</text>
+            </svg>
+        </div>
+
+        <!-- decorative path connecting pins -->
+        <svg class="path-svg" viewBox="0 0 100 75" preserveAspectRatio="none">
+            <path d="M 18,62 Q 28,40 42,50 T 65,32 Q 75,22 82,40 T 60,60 Q 40,68 25,72"/>
+        </svg>
+
+        <!-- decorative x marks -->
+        <div class="xspot" style="top:30%;left:78%">✗</div>
+        <div class="xspot" style="top:68%;left:22%">✗</div>
+
+        <!-- decorative region labels -->
+        <div class="legend-label" style="top:20%;left:12%">~ memory hills ~</div>
+        <div class="legend-label" style="top:72%;left:55%">~ sea of us ~</div>
+
+        <!-- PINS injected via JS -->
+    </div>
+</div>
+
+<div class="foot">
+    <a href="index.html">our garden 🌸</a>
+    <a href="firsttext.html">first text 💬</a>
+    <a href="songs.html">songs 🎵</a>
+</div>
+
+<!-- popup -->
+<div class="popup" id="popup">
+    <button class="close-popup" id="closePopup">✕</button>
+    <div class="popup-loc" id="popLoc"></div>
+    <div class="popup-title" id="popTitle"></div>
+    <div class="popup-body" id="popBody"></div>
+</div>
+
+<script>
+const pins = [
+    {
+        x: 18, y: 62,
+        label: 'the school hallway',
+        loc: 'location 1',
+        title: 'where it all started',
+        body: 'the day the fire alarm went off and everyone shuffled outside and there you were right in front of me i was so awkward i could barely look at you but i knew right then something started'
+    },
+    {
+        x: 42, y: 50,
+        label: 'the shuttle route',
+        loc: 'location 2',
+        title: 'bethel to hampton',
+        body: 'every ride on that shuttle with you sitting near me felt like the longest hour of my day in the best way the windows the seats the dumb noisy bus all of it was a love story i didnt know i was in'
+    },
+    {
+        x: 65, y: 32,
+        label: 'the dandelion field',
+        loc: 'location 3',
+        title: 'flowers in our hair',
+        body: 'where we sat in the grass and you tucked dandelions in our hair and i thought you were the prettiest thing in the entire universe i still go back to that moment in my head almost every day'
+    },
+    {
+        x: 82, y: 40,
+        label: 'the auditorium',
+        loc: 'location 4',
+        title: 'side by side',
+        body: 'every assembly every event every time we sat in those creaky theatre chairs together i didnt remember a single thing the speakers ever said because i was always too busy thinking about you'
+    },
+    {
+        x: 60, y: 60,
+        label: 'her bedroom (over the phone)',
+        loc: 'location 5',
+        title: 'our long roblox nights',
+        body: 'where we werent technically in the same room but it felt like it the call open the game going both of us slowly falling asleep i would give a lot to have one of those nights back'
+    },
+    {
+        x: 25, y: 72,
+        label: 'the phone screens',
+        loc: 'location 6',
+        title: 'heyyyy and who dis',
+        body: 'the entire kingdom that lived inside our messages every text from you every meowl video every silly photo every late night confession all of it lives forever in those two little phones'
+    },
+];
+
+const map = document.getElementById('map');
+pins.forEach((p, i) => {
+    const pin = document.createElement('div');
+    pin.classList.add('pin');
+    pin.style.left = p.x + '%';
+    pin.style.top  = p.y + '%';
+    pin.innerHTML = `
+        <div class="pin-head"></div>
+        <div class="pin-label">${p.label}</div>
+    `;
+    pin.style.animationDelay = (i * 0.15) + 's';
+    pin.addEventListener('click', () => showPin(p));
+    map.appendChild(pin);
+});
+
+const popup    = document.getElementById('popup');
+const popLoc   = document.getElementById('popLoc');
+const popTitle = document.getElementById('popTitle');
+const popBody  = document.getElementById('popBody');
+const closeBtn = document.getElementById('closePopup');
+
+function showPin(p) {
+    popLoc.textContent   = `📍 ${p.loc}`;
+    popTitle.textContent = p.title;
+    popBody.textContent  = p.body;
+    popup.classList.add('show');
+}
+closeBtn.addEventListener('click', () => popup.classList.remove('show'));
+
+// loader
+window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hide'), 900);
+});
+</script>
+<script src="track.js"></script>
+</body>
+</html>

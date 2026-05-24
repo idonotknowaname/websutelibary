@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>the jar</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background:
+        radial-gradient(circle at 50% 30%, #fff5e8 0%, #f8e3c4 40%, #d4a574 100%);
+    font-family: 'Caveat', cursive;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* wood grain texture */
+body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+        repeating-linear-gradient(90deg,
+            transparent 0px, transparent 4px,
+            rgba(139,90,43,0.04) 4px, rgba(139,90,43,0.04) 5px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ── LOADER ── */
+#loader {
+    position: fixed; inset: 0;
+    background: #f8e3c4;
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.8s, visibility 0.8s;
+}
+#loader.hide { opacity: 0; visibility: hidden; }
+.lj {
+    width: 70px; height: 90px;
+    background: linear-gradient(180deg,
+        rgba(255,255,255,0.4) 0%,
+        rgba(255,255,255,0.2) 20%,
+        rgba(255,255,255,0.4) 100%);
+    border: 2px solid rgba(150,100,50,0.3);
+    border-radius: 8px 8px 20px 20px;
+    position: relative;
+    animation: jarShake 1.2s ease-in-out infinite;
+}
+.lj::before {
+    content: '';
+    position: absolute;
+    top: -8px; left: 50%;
+    transform: translateX(-50%);
+    width: 80%; height: 14px;
+    background: #c89a6b;
+    border-radius: 4px;
+}
+@keyframes jarShake {
+    0%,100% { transform: rotate(-3deg); }
+    50%     { transform: rotate(3deg); }
+}
+.l-txt {
+    margin-top: 20px;
+    color: #6b4226;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+}
+
+/* ── HEADER ── */
+.header {
+    padding: 40px 24px 10px;
+    text-align: center;
+    position: relative; z-index: 2;
+}
+.back {
+    position: absolute;
+    top: 22px; left: 22px;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(150,100,50,0.3);
+    color: #6b4226;
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 40px;
+    font-size: 1rem;
+    backdrop-filter: blur(6px);
+    transition: all 0.3s;
+}
+.back:hover { background: rgba(255,255,255,0.9); transform: translateX(-2px); }
+
+.title {
+    font-size: clamp(2.5rem, 7vw, 4rem);
+    font-weight: 700;
+    color: #6b4226;
+    line-height: 1;
+}
+.sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #8b6342;
+    font-size: 1.1rem;
+    margin-top: 8px;
+    letter-spacing: 1px;
+}
+.counter {
+    margin-top: 14px;
+    font-size: 1.15rem;
+    color: #b07050;
+}
+
+/* ── JAR ── */
+.jar-wrap {
+    position: relative;
+    width: clamp(240px, 50vw, 340px);
+    margin: 30px auto;
+    aspect-ratio: 3/4;
+    cursor: pointer;
+    z-index: 2;
+    perspective: 1000px;
+}
+.jar-wrap:hover { animation: jarHoverBob 1.2s ease-in-out infinite; }
+@keyframes jarHoverBob {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-4px); }
+}
+
+/* lid */
+.lid {
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 80%; height: 12%;
+    background: linear-gradient(180deg, #c89a6b 0%, #a67c4e 50%, #c89a6b 100%);
+    border-radius: 8px 8px 4px 4px;
+    box-shadow:
+        0 4px 8px rgba(0,0,0,0.2),
+        inset 0 2px 0 rgba(255,255,255,0.3),
+        inset 0 -2px 0 rgba(0,0,0,0.2);
+    z-index: 4;
+}
+.lid::before {
+    content: '';
+    position: absolute;
+    top: 30%; left: 0; right: 0;
+    height: 3px;
+    background: rgba(0,0,0,0.15);
+}
+.lid::after {
+    content: '';
+    position: absolute;
+    bottom: 30%; left: 0; right: 0;
+    height: 2px;
+    background: rgba(255,255,255,0.2);
+}
+
+/* twine */
+.twine {
+    position: absolute;
+    top: 13%; left: 50%;
+    transform: translateX(-50%);
+    width: 82%; height: 14px;
+    background:
+        repeating-linear-gradient(45deg,
+            #c89066 0px, #c89066 3px,
+            #8b6342 3px, #8b6342 6px);
+    z-index: 4;
+    border-radius: 2px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+}
+.twine::before, .twine::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px; height: 12px;
+    background: #8b6342;
+    border-radius: 50%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+.twine::before { left: -12px; }
+.twine::after { right: -12px; }
+
+/* glass body */
+.glass {
+    position: absolute;
+    top: 12%; left: 0;
+    width: 100%; height: 88%;
+    background:
+        linear-gradient(180deg,
+            rgba(255,255,255,0.5) 0%,
+            rgba(255,255,255,0.25) 30%,
+            rgba(255,255,255,0.15) 70%,
+            rgba(255,255,255,0.4) 100%);
+    border: 2px solid rgba(120,80,40,0.25);
+    border-radius: 12px 12px 50px 50px / 12px 12px 24px 24px;
+    overflow: hidden;
+    box-shadow:
+        inset 0 2px 0 rgba(255,255,255,0.5),
+        inset 0 -10px 30px rgba(150,100,50,0.15),
+        0 25px 60px rgba(100,60,30,0.3);
+    z-index: 2;
+}
+
+/* highlight on glass */
+.glass::before {
+    content: '';
+    position: absolute;
+    top: 5%; left: 12%;
+    width: 8%; height: 80%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.7), transparent);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.glass::after {
+    content: '';
+    position: absolute;
+    top: 8%; right: 15%;
+    width: 4%; height: 50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.5), transparent);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+/* notes inside jar */
+.notes-pile {
+    position: absolute;
+    bottom: 5%; left: 5%; right: 5%;
+    height: 70%;
+    overflow: hidden;
+}
+.j-note {
+    position: absolute;
+    width: 28%;
+    aspect-ratio: 1.4 / 1;
+    background: var(--c, #fff8e8);
+    border-radius: 2px;
+    box-shadow:
+        0 2px 4px rgba(0,0,0,0.15),
+        inset 0 -2px 0 rgba(0,0,0,0.05);
+    transform: rotate(var(--rot, 0deg));
+    /* faux fold line */
+    background-image: linear-gradient(180deg, transparent 48%, rgba(0,0,0,0.06) 49%, rgba(0,0,0,0.06) 51%, transparent 52%);
+}
+
+/* tap hint */
+.tap-hint {
+    position: absolute;
+    bottom: -40px; left: 50%;
+    transform: translateX(-50%);
+    color: #6b4226;
+    font-size: 1.1rem;
+    opacity: 0.7;
+    animation: pulse 2s ease infinite;
+}
+@keyframes pulse {
+    0%,100% { opacity: 0.5; }
+    50%     { opacity: 1; }
+}
+
+/* ── PULLED NOTE DISPLAY ── */
+.note-display {
+    position: fixed;
+    inset: 0;
+    background: rgba(50,30,20,0.7);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+}
+.note-display.show {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.unfold {
+    width: min(440px, 86vw);
+    aspect-ratio: 1.5/1;
+    background: linear-gradient(180deg, #fff8e8, #f5e9c4);
+    border-radius: 4px;
+    padding: 36px 30px;
+    box-shadow:
+        0 30px 80px rgba(0,0,0,0.4),
+        inset 0 0 80px rgba(180,140,80,0.1);
+    transform: scale(0.3) rotate(-15deg);
+    opacity: 0;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+}
+.note-display.show .unfold {
+    animation: unfoldIn 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+@keyframes unfoldIn {
+    0%   { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+    50%  { transform: scale(1.05) rotate(3deg); opacity: 1; }
+    100% { transform: scale(1) rotate(-1deg); opacity: 1; }
+}
+
+/* fold creases */
+.unfold::before, .unfold::after {
+    content: '';
+    position: absolute;
+    background: rgba(0,0,0,0.06);
+    pointer-events: none;
+}
+.unfold::before { top: 0; bottom: 0; left: 50%; width: 1px; }
+.unfold::after { left: 0; right: 0; top: 50%; height: 1px; }
+
+.note-text {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: #4a2a1a;
+    line-height: 1.5;
+    position: relative; z-index: 2;
+}
+
+.close-note {
+    position: absolute;
+    bottom: -60px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.4);
+    color: white;
+    padding: 8px 22px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-family: 'Caveat', cursive;
+    font-size: 1.1rem;
+    backdrop-filter: blur(6px);
+}
+
+/* floating note animation */
+.float-note {
+    position: fixed;
+    width: 60px; height: 42px;
+    background: var(--c, #fff8e8);
+    border-radius: 2px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    pointer-events: none;
+    z-index: 999;
+}
+
+/* ── DECORATIVE NOTES (pulled before, scattered around) ── */
+.scattered {
+    position: relative;
+    z-index: 2;
+    margin: 70px auto 0;
+    max-width: 720px;
+    padding: 0 20px;
+    min-height: 100px;
+}
+.scatter-note {
+    position: absolute;
+    width: 130px;
+    padding: 12px 14px;
+    background: var(--c, #fff8e8);
+    color: #4a2a1a;
+    font-size: 1rem;
+    line-height: 1.3;
+    border-radius: 2px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    transform: rotate(var(--rot, 0deg));
+    transition: transform 0.3s;
+}
+.scatter-note:hover { transform: rotate(0deg) scale(1.05); z-index: 5; }
+
+/* foot */
+.foot {
+    text-align: center;
+    padding: 80px 20px 60px;
+    position: relative; z-index: 2;
+}
+.foot a {
+    color: #6b4226;
+    text-decoration: none;
+    background: rgba(255,255,255,0.5);
+    padding: 10px 24px;
+    border-radius: 50px;
+    border: 1px solid rgba(150,100,50,0.3);
+    font-size: 1.1rem;
+    margin: 0 6px;
+    backdrop-filter: blur(6px);
+}
+.foot a:hover { background: rgba(255,255,255,0.85); }
+</style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="lj"></div>
+    <div class="l-txt">opening the jar...</div>
+</div>
+
+<div class="header">
+    <a href="index.html" class="back">← our garden</a>
+    <h1 class="title">the jar 🫙</h1>
+    <p class="sub">every reason i love you folded up</p>
+    <p class="counter" id="counter">tap the jar to pull a note</p>
+</div>
+
+<div class="jar-wrap" id="jar">
+    <div class="lid"></div>
+    <div class="twine"></div>
+    <div class="glass">
+        <div class="notes-pile" id="pile"></div>
+    </div>
+    <div class="tap-hint">↑ tap the jar</div>
+</div>
+
+<div class="scattered" id="scattered"></div>
+
+<div class="foot">
+    <a href="index.html">our garden 🌸</a>
+    <a href="things.html">about you 🌷</a>
+</div>
+
+<!-- Note display modal -->
+<div class="note-display" id="noteDisplay">
+    <div class="unfold">
+        <div class="note-text" id="noteText"></div>
+        <div class="close-note" id="closeNote">pull another →</div>
+    </div>
+</div>
+
+<script>
+const notes = [
+    "you are the best thing that has ever happened to me",
+    "your smile fixes my whole day",
+    "you are the prettiest girl ive ever seen",
+    "i love the way you say my name",
+    "you make me feel safe",
+    "you are softer than any flower in any garden",
+    "even your silence sounds like home to me",
+    "your laugh is my favorite song",
+    "i would pick you in every life",
+    "you taught me what love actually feels like",
+    "youre the reason i still believe in soft things",
+    "no one else has ever looked at me the way you do",
+    "i would do anything to make you smile",
+    "you are my favorite kind of forever",
+    "every part of me is in love with every part of you",
+    "your hand fits mine like it was made to",
+    "you make me a better version of me",
+    "youre the only person who makes my chest hurt in a good way",
+    "i never get tired of you",
+    "thank you for being you betssy",
+    "my heart still skips every time you walk in",
+    "youre the only girl ive ever wanted forever with",
+    "every song reminds me of you and i dont mind at all",
+    "i love how soft your voice gets when youre sleepy",
+    "i remember everything you ever told me",
+    "you are the best part of every single day",
+];
+
+const colors = ['#fff8e8', '#ffe8e0', '#e8f0ff', '#fff0f5', '#f0ffe8', '#fff5d0'];
+
+// fill jar with notes
+const pile = document.getElementById('pile');
+const totalVisible = 28;
+for (let i = 0; i < totalVisible; i++) {
+    const n = document.createElement('div');
+    n.classList.add('j-note');
+    n.style.setProperty('--c', colors[Math.floor(Math.random()*colors.length)]);
+    n.style.setProperty('--rot', (Math.random()*60 - 30) + 'deg');
+    n.style.left = (Math.random()*65) + '%';
+    n.style.bottom = (Math.random()*65) + '%';
+    pile.appendChild(n);
+}
+
+// pull note logic
+const jar = document.getElementById('jar');
+const noteDisplay = document.getElementById('noteDisplay');
+const noteText = document.getElementById('noteText');
+const closeNote = document.getElementById('closeNote');
+const counter = document.getElementById('counter');
+const scattered = document.getElementById('scattered');
+
+let pulled = 0;
+let usedNotes = [];
+
+function pullNote() {
+    // pick unused note
+    let available = notes.filter(n => !usedNotes.includes(n));
+    if (available.length === 0) { usedNotes = []; available = [...notes]; }
+    const note = available[Math.floor(Math.random() * available.length)];
+    usedNotes.push(note);
+
+    // float animation
+    const rect = jar.getBoundingClientRect();
+    const float = document.createElement('div');
+    float.classList.add('float-note');
+    float.style.setProperty('--c', colors[Math.floor(Math.random()*colors.length)]);
+    float.style.left = (rect.left + rect.width/2 - 30) + 'px';
+    float.style.top = (rect.top + rect.height/3) + 'px';
+    document.body.appendChild(float);
+    float.animate([
+        { transform: 'translateY(0) rotate(0deg) scale(1)', opacity: 1 },
+        { transform: 'translateY(-150px) rotate(20deg) scale(1.2)', opacity: 0 }
+    ], { duration: 800, easing: 'ease-out' });
+    setTimeout(() => float.remove(), 800);
+
+    // show modal
+    setTimeout(() => {
+        noteText.textContent = note;
+        noteDisplay.classList.add('show');
+    }, 500);
+
+    // update counter
+    pulled++;
+    counter.textContent = `${pulled} note${pulled===1?'':'s'} pulled • keep going`;
+
+    // remove a visible note from pile (for visual feedback)
+    const visibleNote = pile.querySelector('.j-note');
+    if (visibleNote) {
+        visibleNote.style.transition = 'opacity 0.5s, transform 0.5s';
+        visibleNote.style.opacity = '0';
+        visibleNote.style.transform = 'translateY(-40px) rotate(45deg)';
+        setTimeout(() => visibleNote.remove(), 600);
+    }
+}
+
+jar.addEventListener('click', pullNote);
+
+closeNote.addEventListener('click', () => {
+    // add to scattered display
+    const last = noteText.textContent;
+    const sn = document.createElement('div');
+    sn.classList.add('scatter-note');
+    sn.textContent = last;
+    sn.style.setProperty('--c', colors[Math.floor(Math.random()*colors.length)]);
+    sn.style.setProperty('--rot', (Math.random()*20-10) + 'deg');
+    sn.style.left = Math.random()*70 + '%';
+    sn.style.top = scattered.scrollHeight + 'px';
+    scattered.appendChild(sn);
+    scattered.style.minHeight = (scattered.scrollHeight + 120) + 'px';
+
+    noteDisplay.classList.remove('show');
+    setTimeout(pullNote, 400);
+});
+
+// loader
+window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hide'), 800);
+});
+</script>
+<script src="track.js"></script>
+</body>
+</html>

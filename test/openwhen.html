@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>open me when...</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background:
+        radial-gradient(ellipse at top, #f8e9c8 0%, #e0c896 50%, #b89876 100%);
+    color: #4a2a1a;
+    font-family: 'Caveat', cursive;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* wood grain */
+body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+        repeating-linear-gradient(90deg,
+            transparent 0px, transparent 5px,
+            rgba(120,80,40,0.04) 5px, rgba(120,80,40,0.04) 6px),
+        repeating-linear-gradient(0deg,
+            transparent 0px, transparent 80px,
+            rgba(120,80,40,0.05) 80px, rgba(120,80,40,0.05) 82px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ── LOADER ── */
+#loader {
+    position: fixed; inset: 0;
+    background: #e0c896;
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.8s, visibility 0.8s;
+}
+#loader.hide { opacity: 0; visibility: hidden; }
+.l-env {
+    width: 80px; height: 56px;
+    background: #d4a890;
+    border-radius: 4px;
+    position: relative;
+    animation: floaty 1.6s ease-in-out infinite;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+.l-env::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, #c89a7e 0%, transparent 60%);
+    clip-path: polygon(0 0, 50% 60%, 100% 0);
+    border-radius: 4px 4px 0 0;
+}
+@keyframes floaty {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50%     { transform: translateY(-8px) rotate(2deg); }
+}
+.l-txt {
+    margin-top: 22px;
+    color: #6b4226;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+}
+
+/* ── HEADER ── */
+.header {
+    padding: 50px 24px 30px;
+    text-align: center;
+    position: relative; z-index: 2;
+}
+.back {
+    position: absolute;
+    top: 22px; left: 22px;
+    background: rgba(255,255,255,0.6);
+    border: 1px solid rgba(150,100,50,0.3);
+    color: #6b4226;
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 40px;
+    font-size: 1rem;
+    backdrop-filter: blur(6px);
+}
+.back:hover { background: rgba(255,255,255,0.9); }
+.title {
+    font-size: clamp(2.5rem, 7vw, 4rem);
+    font-weight: 700;
+    color: #6b4226;
+    line-height: 1;
+}
+.sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #8b6342;
+    font-size: 1.1rem;
+    margin-top: 10px;
+}
+
+/* ── ENVELOPES GRID ── */
+.grid {
+    max-width: 1100px;
+    margin: 30px auto 60px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 36px 28px;
+    position: relative; z-index: 2;
+}
+
+.envelope {
+    aspect-ratio: 1.5/1;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.4s ease;
+    opacity: 0;
+    transform: translateY(40px) rotate(var(--rot,0deg));
+}
+.envelope.in {
+    animation: envIn 0.7s ease forwards;
+}
+@keyframes envIn { to { opacity: 1; transform: translateY(0) rotate(var(--rot,0deg)); } }
+
+.envelope:hover { transform: translateY(-8px) rotate(0deg) scale(1.04); }
+
+/* envelope body */
+.env-body {
+    position: absolute; inset: 0;
+    background: var(--c, #d4a890);
+    border-radius: 4px;
+    box-shadow:
+        0 10px 25px rgba(0,0,0,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.4),
+        inset 0 -2px 0 rgba(0,0,0,0.1);
+}
+.env-body::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, var(--c2, #c89a7e) 0%, transparent 70%);
+    clip-path: polygon(0 0, 50% 70%, 100% 0);
+    border-radius: 4px 4px 0 0;
+    transform-origin: center top;
+    transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.envelope.opened .env-body::after {
+    transform: rotateX(180deg);
+}
+
+/* wax seal */
+.seal {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 38px; height: 38px;
+    background: radial-gradient(circle at 35% 35%, #c75050 0%, #8b1a1a 100%);
+    border-radius: 50%;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+    z-index: 3;
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.9);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    transition: transform 0.5s, opacity 0.5s;
+}
+.envelope.opened .seal {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+}
+
+/* label */
+.env-label {
+    position: absolute;
+    left: 50%;
+    bottom: 18%;
+    transform: translateX(-50%);
+    color: rgba(74,42,26,0.85);
+    font-size: clamp(0.95rem, 2vw, 1.15rem);
+    text-align: center;
+    line-height: 1.2;
+    white-space: nowrap;
+    z-index: 2;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+}
+.env-label::before {
+    content: '"open me when';
+    display: block;
+    font-size: 0.7rem;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    opacity: 0.6;
+    margin-bottom: 2px;
+}
+.env-label::after { content: '"'; }
+
+/* ── LETTER MODAL ── */
+.modal {
+    position: fixed; inset: 0;
+    background: rgba(40,20,10,0.7);
+    backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.7s ease;
+    padding: 20px;
+}
+.modal.show { opacity: 1; pointer-events: all; }
+
+.letter-card {
+    background: linear-gradient(180deg, #fff8e8, #f0e4c4);
+    color: #3a2010;
+    padding: 50px 44px;
+    border-radius: 4px;
+    max-width: 540px;
+    width: 100%;
+    box-shadow:
+        0 30px 80px rgba(0,0,0,0.5),
+        inset 0 0 60px rgba(180,140,80,0.1);
+    transform: translateY(50px) scale(0.85);
+    opacity: 0;
+    transition: transform 0.8s cubic-bezier(0.34, 1.4, 0.64, 1), opacity 0.7s ease;
+    position: relative;
+    max-height: 86vh;
+    overflow-y: auto;
+}
+.modal.show .letter-card {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+.letter-card::before {
+    content: '';
+    position: absolute;
+    top: -10px; left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+    width: 70px; height: 22px;
+    background: rgba(199,80,80,0.6);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.l-when {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: #9e4040;
+    font-size: 1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    text-align: center;
+}
+.l-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #6b2a1a;
+    margin-bottom: 20px;
+    text-align: center;
+    line-height: 1.2;
+}
+.l-body {
+    font-size: 1.3rem;
+    line-height: 1.85;
+    color: #3a2010;
+}
+
+.close-modal {
+    margin-top: 30px;
+    background: rgba(110,40,20,0.1);
+    border: 1px solid rgba(110,40,20,0.25);
+    color: #6b2a1a;
+    padding: 10px 24px;
+    border-radius: 40px;
+    cursor: pointer;
+    font-family: 'Caveat', cursive;
+    font-size: 1.05rem;
+    transition: background 0.3s;
+    display: block;
+    margin-left: auto; margin-right: auto;
+}
+.close-modal:hover { background: rgba(110,40,20,0.2); }
+
+.foot {
+    text-align: center;
+    padding: 60px 20px;
+    position: relative; z-index: 2;
+}
+.foot a {
+    color: #6b4226;
+    text-decoration: none;
+    background: rgba(255,255,255,0.5);
+    padding: 10px 24px;
+    border-radius: 50px;
+    border: 1px solid rgba(150,100,50,0.3);
+    font-size: 1.1rem;
+    margin: 0 6px;
+    backdrop-filter: blur(6px);
+}
+.foot a:hover { background: rgba(255,255,255,0.85); }
+</style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="l-env"></div>
+    <div class="l-txt">a wall of letters for you...</div>
+</div>
+
+<div class="header">
+    <a href="index.html" class="back">← our garden</a>
+    <h1 class="title">open me when...</h1>
+    <p class="sub">a letter for every kind of day you might have</p>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="foot">
+    <a href="index.html">our garden 🌸</a>
+    <a href="secret.html" style="display:none">secret</a>
+</div>
+
+<div class="modal" id="modal">
+    <div class="letter-card">
+        <div class="l-when" id="modWhen"></div>
+        <div class="l-title" id="modTitle"></div>
+        <div class="l-body" id="modBody"></div>
+        <button class="close-modal" id="closeModal">close ✕</button>
+    </div>
+</div>
+
+<script>
+const letters = [
+    {
+        label: 'you miss me',
+        c: '#d4a890', c2: '#c89a7e',
+        title: 'i miss you too betssy',
+        body: 'if youre reading this it means you opened it because you missed me and that already means more to me than you know just know wherever you are right now i am missing you the exact same amount maybe more your name doesnt leave my mouth and my mind for very long and you should know that you havent been forgotten not for one second'
+    },
+    {
+        label: 'youre sad',
+        c: '#b5c5d9', c2: '#a3b3c7',
+        title: 'breathe okay just breathe',
+        body: 'whatever made you sad today doesnt get to keep you i hope you know that you are stronger than you think and softer than you give yourself credit for the world owes you so much good and im sorry if today wasnt one of them please be gentle with yourself the way you always are with everyone else'
+    },
+    {
+        label: 'you cant sleep',
+        c: '#9b8bb5', c2: '#8a7aa4',
+        title: 'hi night owl',
+        body: 'i used to be the one staying up with you and i hope someone still is or i hope youre at least okay being awake alone for what its worth i still think about those nights on call where you fell asleep and i listened to you breathe for hours i hope you sleep soon and i hope your dreams are gentle to you'
+    },
+    {
+        label: 'you forgot why i loved you',
+        c: '#e8a896', c2: '#d49584',
+        title: 'let me remind you',
+        body: 'i loved you because you laughed at everything i said even when it wasnt funny and i loved you because you remembered the small things and i loved you because you texted me random thoughts at random times and i loved you because of how you said my name and because of how your eyes did that thing when you were happy i loved you for a thousand reasons betssy and not a single one has gone away'
+    },
+    {
+        label: 'you doubt yourself',
+        c: '#c8a584', c2: '#b4926e',
+        title: 'you are enough',
+        body: 'you have always been enough you were enough on your best days and your worst days and the days in between you have never had to prove anything to anyone least of all to me you are kind and funny and so so smart and you are the kind of person people love just by being around you please dont ever doubt that'
+    },
+    {
+        label: 'youre mad at me',
+        c: '#9e6060', c2: '#8a4e4e',
+        title: 'i deserve it',
+        body: 'if youre opening this because youre mad at me first of all you have every right and second of all im sorry whatever it is im probably wrong and i probably could have handled it better i just want you to know that no matter how mad you are at me right now i love you and ill wait for you to feel okay again'
+    },
+    {
+        label: 'its our anniversary',
+        c: '#d4726a', c2: '#b85050',
+        title: 'happy us-day betssy',
+        body: 'i hope its october third and i hope you remembered and i hope you still smile about us a little even now you said yes to me on this day and it was the best yes i ever got i celebrate that every year whether youre with me or not because you are the best thing that ever picked me'
+    },
+    {
+        label: 'you need to smile',
+        c: '#f4c430', c2: '#dba820',
+        title: 'okay try this',
+        body: 'meowl meowl meowl meowl meowl meowl meowl meowl meowl meowl meowl meowl meowl meowl meowl meowl meowl meowl okay did it work probably not but i tried also remember that time you laughed so hard you snorted at your own joke yeah think about that you looked so cute betssy'
+    },
+];
+
+const grid = document.getElementById('grid');
+const modal = document.getElementById('modal');
+const modWhen = document.getElementById('modWhen');
+const modTitle = document.getElementById('modTitle');
+const modBody = document.getElementById('modBody');
+const closeModal = document.getElementById('closeModal');
+
+letters.forEach((l, i) => {
+    const e = document.createElement('div');
+    e.classList.add('envelope');
+    e.style.setProperty('--c', l.c);
+    e.style.setProperty('--c2', l.c2);
+    e.style.setProperty('--rot', ((Math.random()*4) - 2) + 'deg');
+    e.innerHTML = `
+        <div class="env-body"></div>
+        <div class="seal">♡</div>
+        <div class="env-label">${l.label}</div>
+    `;
+    e.addEventListener('click', () => {
+        if (e.classList.contains('opened')) {
+            showLetter(l);
+            return;
+        }
+        e.classList.add('opened');
+        setTimeout(() => showLetter(l), 900);
+    });
+    grid.appendChild(e);
+    setTimeout(() => e.classList.add('in'), i * 100);
+});
+
+function showLetter(l) {
+    modWhen.textContent = `open me when ${l.label}`;
+    modTitle.textContent = l.title;
+    modBody.textContent = l.body;
+    modal.classList.add('show');
+}
+closeModal.addEventListener('click', () => modal.classList.remove('show'));
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('show'); });
+
+window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hide'), 800);
+});
+</script>
+<script src="track.js"></script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>since october 3</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Playfair+Display:ital@1&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    background: linear-gradient(135deg, #2d1b4e 0%, #5e2d6e 30%, #c44e7a 60%, #e8827a 85%, #ffb74d 100%);
+    color: #fff;
+    font-family: 'Lato', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ── LOADER ── */
+#loader {
+    position: fixed; inset: 0;
+    background: #2d1b4e;
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hide { opacity: 0; visibility: hidden; }
+.heart-load {
+    width: 80px; height: 80px;
+    animation: heartLoadBeat 1.2s ease infinite;
+}
+@keyframes heartLoadBeat {
+    0%,100% { transform: scale(1); }
+    25%     { transform: scale(1.2); }
+    50%     { transform: scale(0.9); }
+}
+.load-txt {
+    margin-top: 20px;
+    font-family: 'Caveat', cursive;
+    color: rgba(255,255,255,0.7);
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+}
+
+/* ── FLOATING HEARTS ── */
+#hearts {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+.fheart {
+    position: absolute;
+    bottom: -30px;
+    font-size: 1.5rem;
+    animation: heartRise linear forwards;
+    opacity: 0;
+}
+@keyframes heartRise {
+    0%   { opacity: 0; transform: translateY(0) scale(0.4) rotate(0deg); }
+    15%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-110vh) scale(1) rotate(45deg); }
+}
+
+/* falling petals */
+.fpetal {
+    position: absolute;
+    top: -20px;
+    width: 12px; height: 12px;
+    background: radial-gradient(circle at 30% 30%, #ffc4d0, #d4726a);
+    border-radius: 50% 0 50% 0;
+    animation: petalDown linear infinite;
+}
+@keyframes petalDown {
+    0%   { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0.9; }
+    50%  { transform: translateY(50vh) rotate(200deg) translateX(50px); opacity: 0.6; }
+    100% { transform: translateY(110vh) rotate(380deg); opacity: 0; }
+}
+
+/* ── CONTAINER ── */
+.wrap {
+    position: relative; z-index: 5;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 50px 24px 80px;
+    text-align: center;
+    min-height: 100vh;
+}
+
+.top-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 40px;
+}
+.nav-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 40px;
+    font-family: 'Caveat', cursive;
+    font-size: 1rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.25); transform: translateY(-2px); }
+
+/* ── DATE BANNER ── */
+.date-banner {
+    display: inline-block;
+    padding: 10px 28px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 50px;
+    font-family: 'Caveat', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    backdrop-filter: blur(10px);
+    margin-bottom: 20px;
+    animation: bannerGlow 3s ease infinite;
+}
+@keyframes bannerGlow {
+    0%,100% { box-shadow: 0 0 20px rgba(255,255,255,0.1); }
+    50%     { box-shadow: 0 0 40px rgba(255,180,200,0.3); }
+}
+
+.title {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(2.8rem, 7vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    text-shadow: 0 3px 30px rgba(0,0,0,0.3);
+}
+.subtitle {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: rgba(255,255,255,0.85);
+    font-size: 1.2rem;
+    margin-bottom: 50px;
+}
+
+/* ── FLIP CLOCK ── */
+.clock {
+    display: flex;
+    justify-content: center;
+    gap: clamp(8px, 2vw, 22px);
+    margin: 30px 0 50px;
+    flex-wrap: wrap;
+}
+
+.unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.flip-box {
+    position: relative;
+    width: clamp(80px, 13vw, 140px);
+    height: clamp(100px, 16vw, 170px);
+    background: linear-gradient(180deg, #1a0d2e 0%, #2d1b4e 50%, #1a0d2e 100%);
+    border-radius: 14px;
+    box-shadow:
+        0 20px 50px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.1),
+        0 0 0 1px rgba(255,255,255,0.08);
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+}
+
+/* center divider line */
+.flip-box::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 0; right: 0;
+    height: 1px;
+    background: rgba(0,0,0,0.6);
+    z-index: 5;
+    box-shadow: 0 -1px 0 rgba(255,255,255,0.08);
+}
+
+.flip-num {
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 8vw, 5rem);
+    color: #fff;
+    line-height: 1;
+    text-shadow:
+        0 0 20px rgba(255,180,200,0.6),
+        0 0 40px rgba(255,180,200,0.3);
+    display: inline-block;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.flip-num.tick {
+    animation: flipTick 0.6s ease;
+}
+@keyframes flipTick {
+    0%   { transform: rotateX(0deg) scale(1); }
+    50%  { transform: rotateX(-90deg) scale(0.9); }
+    100% { transform: rotateX(0deg) scale(1); }
+}
+
+.unit-label {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: rgba(255,255,255,0.7);
+    font-size: 0.9rem;
+    letter-spacing: 3px;
+    margin-top: 12px;
+    text-transform: uppercase;
+}
+
+/* ── BELOW CLOCK STATS ── */
+.stats {
+    display: flex; justify-content: center; flex-wrap: wrap;
+    gap: 30px;
+    margin: 40px 0;
+    color: rgba(255,255,255,0.9);
+}
+.stat {
+    text-align: center;
+}
+.stat-num {
+    font-family: 'Caveat', cursive;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #fff;
+}
+.stat-label {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.7);
+    letter-spacing: 1px;
+}
+
+/* ── FOREVER STATEMENT ── */
+.forever {
+    margin: 50px auto 0;
+    max-width: 600px;
+}
+.forever-heart {
+    font-size: 4rem;
+    display: inline-block;
+    animation: bigBeat 2s ease infinite;
+    filter: drop-shadow(0 0 30px rgba(255,180,200,0.6));
+}
+@keyframes bigBeat {
+    0%,100% { transform: scale(1); }
+    50%     { transform: scale(1.2); }
+}
+.forever-text {
+    font-family: 'Caveat', cursive;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    margin-top: 20px;
+    line-height: 1.4;
+}
+.forever-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: rgba(255,255,255,0.7);
+    font-size: 1.05rem;
+    margin-top: 14px;
+    line-height: 1.7;
+}
+
+/* progress ring */
+.year-ring {
+    margin: 40px auto;
+    position: relative;
+    width: 200px; height: 200px;
+}
+.year-ring svg { transform: rotate(-90deg); }
+.year-ring circle.bg {
+    fill: none;
+    stroke: rgba(255,255,255,0.15);
+    stroke-width: 8;
+}
+.year-ring circle.fg {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s ease;
+    filter: drop-shadow(0 0 12px rgba(255,255,255,0.6));
+}
+.year-ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-family: 'Caveat', cursive;
+}
+.year-ring-pct {
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.year-ring-label {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    letter-spacing: 1px;
+    margin-top: 6px;
+}
+
+.foot-row {
+    margin-top: 50px;
+    display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+    .unit-label { font-size: 0.75rem; letter-spacing: 1.5px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+    <svg class="heart-load" viewBox="0 0 24 24">
+        <path d="M12 21s-7-4.5-9.5-9C0.5 8 3 4 7 4c2 0 3.5 1 5 3 1.5-2 3-3 5-3 4 0 6.5 4 4.5 8-2.5 4.5-9.5 9-9.5 9z"
+              fill="#ff8fa3"/>
+    </svg>
+    <div class="load-txt">counting every second...</div>
+</div>
+
+<div id="hearts"></div>
+
+<div class="wrap">
+
+    <div class="top-nav">
+        <a href="index.html" class="nav-btn">← our garden</a>
+        <a href="things.html" class="nav-btn">about you 🌷</a>
+    </div>
+
+    <div class="date-banner">📅 OCTOBER 3 · 2025</div>
+    <h1 class="title">since the day you said yes</h1>
+    <p class="subtitle">the second you became mine the world started counting</p>
+
+    <!-- LIVE FLIP CLOCK -->
+    <div class="clock">
+        <div class="unit">
+            <div class="flip-box"><span class="flip-num" id="d">000</span></div>
+            <div class="unit-label">days</div>
+        </div>
+        <div class="unit">
+            <div class="flip-box"><span class="flip-num" id="h">00</span></div>
+            <div class="unit-label">hours</div>
+        </div>
+        <div class="unit">
+            <div class="flip-box"><span class="flip-num" id="m">00</span></div>
+            <div class="unit-label">minutes</div>
+        </div>
+        <div class="unit">
+            <div class="flip-box"><span class="flip-num" id="s">00</span></div>
+            <div class="unit-label">seconds</div>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats" id="stats"></div>
+
+    <!-- year progress -->
+    <div class="year-ring">
+        <svg width="200" height="200">
+            <circle class="bg" cx="100" cy="100" r="86"/>
+            <circle class="fg" cx="100" cy="100" r="86"
+                stroke-dasharray="540" stroke-dashoffset="540" id="ring"/>
+        </svg>
+        <div class="year-ring-text">
+            <div class="year-ring-pct" id="ringPct">0%</div>
+            <div class="year-ring-label">of our first year</div>
+        </div>
+    </div>
+
+    <div class="forever">
+        <span class="forever-heart">💖</span>
+        <div class="forever-text">and still counting forever</div>
+        <p class="forever-sub">every second of every minute of every day i have been so lucky to call you mine even now and even when im not</p>
+    </div>
+
+    <div class="foot-row">
+        <a href="songs.html" class="nav-btn">our songs 🎵</a>
+        <a href="moon.html" class="nav-btn">the moon 🌙</a>
+        <a href="index.html" class="nav-btn">our garden 🌸</a>
+    </div>
+</div>
+
+<script>
+// ── Floating hearts ──
+const heartsLayer = document.getElementById('hearts');
+const heartEmojis = ['💖','💗','💕','❤️','💓','🌹','🌸'];
+function spawnHeart() {
+    const h = document.createElement('div');
+    h.classList.add('fheart');
+    h.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.fontSize = (Math.random() * 1.5 + 1) + 'rem';
+    h.style.animationDuration = (Math.random() * 8 + 8) + 's';
+    heartsLayer.appendChild(h);
+    setTimeout(() => h.remove(), 17000);
+}
+for (let i = 0; i < 10; i++) setTimeout(spawnHeart, i * 700);
+setInterval(spawnHeart, 1200);
+
+// ── Falling petals ──
+function spawnPetal() {
+    const p = document.createElement('div');
+    p.classList.add('fpetal');
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (Math.random() * 8 + 8) + 's';
+    p.style.animationDelay = Math.random() * 2 + 's';
+    const sz = Math.random() * 10 + 6;
+    p.style.width = sz + 'px';
+    p.style.height = sz + 'px';
+    heartsLayer.appendChild(p);
+    setTimeout(() => p.remove(), 18000);
+}
+for (let i = 0; i < 15; i++) setTimeout(spawnPetal, i * 200);
+setInterval(spawnPetal, 800);
+
+// ── COUNTDOWN ──
+const startDate = new Date('2025-10-03T00:00:00');
+const dEl = document.getElementById('d');
+const hEl = document.getElementById('h');
+const mEl = document.getElementById('m');
+const sEl = document.getElementById('s');
+const statsEl = document.getElementById('stats');
+const ring = document.getElementById('ring');
+const ringPct = document.getElementById('ringPct');
+
+let last = { d: -1, h: -1, m: -1, s: -1 };
+
+function tick() {
+    const now = new Date();
+    const diff = now - startDate;
+
+    const totalSec = Math.floor(diff / 1000);
+    const days   = Math.floor(totalSec / 86400);
+    const hours  = Math.floor((totalSec % 86400) / 3600);
+    const mins   = Math.floor((totalSec % 3600) / 60);
+    const secs   = totalSec % 60;
+
+    function setNum(el, val, pad, key) {
+        const s = val.toString().padStart(pad, '0');
+        if (last[key] !== val) {
+            el.textContent = s;
+            el.classList.remove('tick');
+            void el.offsetWidth;
+            el.classList.add('tick');
+            last[key] = val;
+        }
+    }
+
+    setNum(dEl, days, 3, 'd');
+    setNum(hEl, hours, 2, 'h');
+    setNum(mEl, mins, 2, 'm');
+    setNum(sEl, secs, 2, 's');
+
+    // year progress
+    const pct = Math.min((days / 365) * 100, 100);
+    ring.style.strokeDashoffset = 540 - (540 * pct / 100);
+    ringPct.textContent = pct.toFixed(1) + '%';
+
+    // stats
+    const weeks = Math.floor(days / 7);
+    const totalMins = Math.floor(diff / 60000);
+    const totalHours = Math.floor(diff / 3600000);
+    statsEl.innerHTML = `
+        <div class="stat">
+            <div class="stat-num">${weeks}</div>
+            <div class="stat-label">weeks together</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">${totalHours.toLocaleString()}</div>
+            <div class="stat-label">hours of us</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">${totalMins.toLocaleString()}</div>
+            <div class="stat-label">minutes of memories</div>
+        </div>
+    `;
+}
+
+tick();
+setInterval(tick, 1000);
+
+// ── Loader fade ──
+window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hide'), 800);
+});
+</script>
+<script src="track.js"></script>
+</body>
+</html>

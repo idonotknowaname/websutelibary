@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>unsent</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background: #050510;
+    color: #fff;
+    font-family: 'Caveat', cursive;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* dim blue glow background */
+body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+        radial-gradient(ellipse at 30% 20%, rgba(50,80,160,0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 70% 80%, rgba(80,40,120,0.12) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* drifting light particles */
+#particles {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 1;
+    overflow: hidden;
+}
+.dust {
+    position: absolute;
+    background: rgba(255,255,255,0.3);
+    border-radius: 50%;
+    animation: drift linear infinite;
+}
+@keyframes drift {
+    0%   { transform: translateY(110vh) translateX(0); opacity: 0; }
+    20%  { opacity: 0.7; }
+    80%  { opacity: 0.4; }
+    100% { transform: translateY(-10vh) translateX(40px); opacity: 0; }
+}
+
+/* ── LOADER ── */
+#loader {
+    position: fixed; inset: 0;
+    background: #050510;
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.8s, visibility 0.8s;
+}
+#loader.hide { opacity: 0; visibility: hidden; }
+.cursor {
+    width: 3px; height: 30px;
+    background: rgba(255,255,255,0.7);
+    animation: blink 0.9s ease infinite;
+}
+@keyframes blink {
+    0%,49% { opacity: 1; }
+    50%,100% { opacity: 0; }
+}
+.l-txt {
+    margin-top: 20px;
+    color: rgba(255,255,255,0.5);
+    font-size: 1.3rem;
+    letter-spacing: 3px;
+}
+
+/* ── HEADER ── */
+.header {
+    padding: 50px 24px 20px;
+    text-align: center;
+    position: relative; z-index: 2;
+}
+.back {
+    position: absolute;
+    top: 22px; left: 22px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.18);
+    color: white;
+    text-decoration: none;
+    padding: 8px 18px;
+    border-radius: 40px;
+    font-size: 1rem;
+    backdrop-filter: blur(8px);
+    transition: all 0.3s;
+}
+.back:hover { background: rgba(255,255,255,0.18); transform: translateX(-2px); }
+
+.title {
+    font-size: clamp(2.5rem, 7vw, 4rem);
+    font-weight: 700;
+    color: #fff;
+    line-height: 1;
+}
+.sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: rgba(255,255,255,0.5);
+    font-size: 1.05rem;
+    margin-top: 10px;
+    letter-spacing: 1px;
+}
+.warn {
+    margin-top: 18px;
+    font-size: 1rem;
+    color: rgba(255,180,180,0.65);
+    letter-spacing: 1px;
+}
+
+/* ── DRAFT LIST ── */
+.list {
+    max-width: 580px;
+    margin: 30px auto 60px;
+    padding: 0 18px;
+    position: relative; z-index: 2;
+}
+
+.draft {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-left: 3px solid rgba(255,100,100,0.4);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-30px);
+}
+.draft.in {
+    animation: dIn 0.7s ease forwards;
+}
+@keyframes dIn { to { opacity: 1; transform: translateX(0); } }
+
+.draft:hover {
+    background: rgba(255,255,255,0.07);
+    border-left-color: rgba(255,150,150,0.7);
+}
+.draft.open {
+    background: rgba(255,255,255,0.08);
+    border-left-color: rgba(255,180,200,0.9);
+}
+
+.draft-top {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+.draft-tag {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    color: rgba(255,100,100,0.7);
+    text-transform: uppercase;
+    background: rgba(255,100,100,0.1);
+    border: 1px solid rgba(255,100,100,0.25);
+    padding: 2px 8px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+.draft-time {
+    font-size: 0.95rem;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 1px;
+}
+
+.draft-preview {
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.4;
+    transition: color 0.4s;
+}
+.draft.open .draft-preview { color: #fff; }
+
+.draft-full {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.6s ease, opacity 0.4s ease;
+    opacity: 0;
+    font-size: 1.15rem;
+    line-height: 1.7;
+    color: rgba(255,255,255,0.85);
+    margin-top: 0;
+}
+.draft.open .draft-full {
+    max-height: 600px;
+    opacity: 1;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.draft-meta {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: rgba(255,150,150,0.5);
+    margin-top: 14px;
+    display: flex; gap: 10px;
+}
+.draft-meta span::before { content: '✕'; margin-right: 4px; }
+
+/* ── ENDING ── */
+.ending {
+    text-align: center;
+    padding: 60px 20px;
+    position: relative; z-index: 2;
+}
+.ending-quote {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: rgba(255,255,255,0.85);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+.ending-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    color: rgba(255,255,255,0.4);
+    font-size: 0.95rem;
+    margin-top: 14px;
+    letter-spacing: 1px;
+}
+.foot-links {
+    margin-top: 30px;
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+}
+.foot-links a {
+    color: white;
+    text-decoration: none;
+    background: rgba(255,255,255,0.08);
+    padding: 9px 20px;
+    border-radius: 40px;
+    border: 1px solid rgba(255,255,255,0.15);
+    font-size: 1rem;
+    backdrop-filter: blur(6px);
+}
+.foot-links a:hover { background: rgba(255,255,255,0.18); }
+</style>
+</head>
+<body>
+
+<div id="loader">
+    <div class="cursor"></div>
+    <div class="l-txt">drafts...</div>
+</div>
+
+<div id="particles"></div>
+
+<div class="header">
+    <a href="index.html" class="back">← our garden</a>
+    <h1 class="title">drafts 💬</h1>
+    <p class="sub">things i typed but never hit send</p>
+    <p class="warn">tap one to read what i couldn't say</p>
+</div>
+
+<div class="list" id="list"></div>
+
+<div class="ending">
+    <p class="ending-quote">"i wrote everything to you i just never had the courage to send it"</p>
+    <p class="ending-sub">— the things i should have said</p>
+    <div class="foot-links">
+        <a href="index.html">our garden 🌸</a>
+        <a href="firsttext.html">our first text 💬</a>
+        <a href="secret.html" style="display:none">secret</a>
+    </div>
+</div>
+
+<script>
+const drafts = [
+    {
+        time: 'tuesday  2:47am',
+        preview: 'i cant sleep again im just thinking about you and how...',
+        full: 'i cant sleep again im just thinking about you and how nothing feels right when youre not here i hate that i can barely remember what your voice sounds like in person anymore and i hate that you fall asleep without me now i hope youre okay i hope youre warm i hope someone is still telling you how pretty you are'
+    },
+    {
+        time: 'sunday  11:32pm',
+        preview: 'i saw a girl with your hair today and...',
+        full: 'i saw a girl with your hair today and my heart did that thing again for half a second i thought it was you i miss you so much it actually hurts and i dont know what to do with all of this love that has nowhere to go anymore'
+    },
+    {
+        time: 'friday  4:18am',
+        preview: 'do you ever think about us still or...',
+        full: 'do you ever think about us still or am i the only one stuck here im not asking for an answer im just asking the void mostly because i know you wont read this anyway but god i hope you do'
+    },
+    {
+        time: 'wednesday  9:04pm',
+        preview: 'i found one of your hair ties today and...',
+        full: 'i found one of your hair ties today and i held it for like ten minutes its stupid i know its just a hair tie but it still smelled like you for a second and i had to sit down i think i loved you more than i ever told you and im still finding that out every day'
+    },
+    {
+        time: 'monday  1:23am',
+        preview: 'i wanted to apologize again for everything...',
+        full: 'i wanted to apologize again for everything but i know you probably dont wanna hear it so im just gonna type it here instead im sorry for being scared im sorry for being mean when i was sad im sorry for not telling you you were the best thing in my life enough times you were'
+    },
+    {
+        time: 'thursday  3:51am',
+        preview: 'i still have all our pictures saved and...',
+        full: 'i still have all our pictures saved and i looked through them tonight you know that one where we have dandelions in our hair you looked so pretty in that one i remember thinking i cant believe shes mine and then i lost you and now i just stare at the picture'
+    },
+    {
+        time: 'saturday  10:17pm',
+        preview: 'i hope someone tells you youre beautiful today...',
+        full: 'i hope someone tells you youre beautiful today and i hope they mean it and i hope they treat you better than i did i actually do hope that even though it kills me to type it'
+    },
+    {
+        time: 'tuesday  12:09am',
+        preview: 'i was gonna ask if you still keep the...',
+        full: 'i was gonna ask if you still keep the playlist i made you or if you deleted it i wont be mad if you did but if you still listen to it sometimes please know i still think about you when those songs play too always'
+    },
+    {
+        time: 'friday  11:55pm',
+        preview: 'i had a dream about you again last night...',
+        full: 'i had a dream about you again last night you were laughing at something i said and your eyes did that crinkle thing and for like ten seconds when i woke up i forgot we werent together anymore and then i remembered and the whole day felt heavy'
+    },
+    {
+        time: 'sunday  4:33am',
+        preview: 'i love you i love you i love you and...',
+        full: 'i love you i love you i love you and i dont care if its weird to say it now and i dont care if its too late and i dont care if its embarrassing or pathetic or whatever i just love you and i needed to type it somewhere even if it never reaches you'
+    },
+];
+
+// build list
+const list = document.getElementById('list');
+drafts.forEach((d, i) => {
+    const el = document.createElement('div');
+    el.classList.add('draft');
+    el.innerHTML = `
+        <div class="draft-top">
+            <span class="draft-tag">draft</span>
+            <span class="draft-time">${d.time}</span>
+        </div>
+        <div class="draft-preview">${d.preview}</div>
+        <div class="draft-full">
+            ${d.full}
+            <div class="draft-meta"><span>never sent</span></div>
+        </div>
+    `;
+    el.addEventListener('click', () => el.classList.toggle('open'));
+    list.appendChild(el);
+    setTimeout(() => el.classList.add('in'), i * 120);
+});
+
+// particles
+const partsLayer = document.getElementById('particles');
+function spawnDust() {
+    const d = document.createElement('div');
+    d.classList.add('dust');
+    const z = Math.random() * 2 + 1;
+    d.style.cssText = `width:${z}px;height:${z}px;left:${Math.random()*100}%;animation-duration:${Math.random()*12+10}s`;
+    partsLayer.appendChild(d);
+    setTimeout(() => d.remove(), 23000);
+}
+for (let i = 0; i < 20; i++) setTimeout(spawnDust, i * 400);
+setInterval(spawnDust, 600);
+
+// loader
+window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('loader').classList.add('hide'), 900);
+});
+</script>
+<script src="track.js"></script>
+</body>
+</html>

@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>me and betssy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Playfair+Display:ital,wght@0,300;1,300&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --sage:      #5c8a6b;
+            --deep-sage: #3d6b52;
+            --cream:     #fdf4e7;
+            --warm-wht:  #fffdf7;
+            --rose:      #d4726a;
+            --deep-rose: #9e4040;
+            --gold:      #c4962a;
+            --lavender:  #9b7fb5;
+            --forest:    #2d4a3e;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--cream);
+            font-family: 'Lato', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ──────────────────────────────────────────
+           PARTICLES
+        ────────────────────────────────────────── */
+        #fireflyLayer, #petalLayer {
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 2;
+            overflow: hidden;
+        }
+
+        .firefly {
+            position: absolute;
+            border-radius: 50%;
+            background: #f9e26e;
+            box-shadow: 0 0 8px 4px rgba(249,226,110,.65);
+            animation: ffloat linear infinite;
+        }
+        @keyframes ffloat {
+            0%   { opacity:0; transform:translate(0,0) scale(.5); }
+            20%  { opacity:1; }
+            70%  { opacity:.8; }
+            100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(.2); }
+        }
+
+        .petal {
+            position: absolute; top: -20px;
+            border-radius: 50% 0 50% 0;
+            animation: pfall linear infinite;
+        }
+        @keyframes pfall {
+            0%   { transform:translateY(-20px) rotate(0deg)   translateX(0);    opacity:.9; }
+            50%  { transform:translateY(50vh)  rotate(200deg) translateX(70px); opacity:.6; }
+            100% { transform:translateY(110vh) rotate(390deg) translateX(-30px);opacity:0;  }
+        }
+
+        /* ──────────────────────────────────────────
+           HERO
+        ────────────────────────────────────────── */
+        .hero {
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            text-align: center;
+            position: relative;
+            padding: 60px 20px 80px;
+            overflow: hidden;
+            background: linear-gradient(175deg, #dff0e0 0%, #fdf4e7 55%, #fce8e4 100%);
+        }
+
+        /* garden arch */
+        .arch {
+            position: absolute; top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: min(680px,92vw); height: 280px;
+            border: 3px solid rgba(92,138,107,.2);
+            border-bottom: none;
+            border-radius: 50% 50% 0 0;
+        }
+
+        /* corner flowers */
+        .cf { position: absolute; animation: sway 4s ease-in-out infinite; }
+        .cf.tl { top:14px; left:14px; animation-delay:0s; }
+        .cf.tr { top:14px; right:14px; animation-delay:.9s; }
+        .cf.bl { bottom:14px; left:14px; animation-delay:.4s; }
+        .cf.br { bottom:14px; right:14px; animation-delay:1.3s; }
+        @keyframes sway {
+            0%,100% { transform:rotate(-4deg); }
+            50%      { transform:rotate(4deg); }
+        }
+
+        .hero-bloom {
+            font-size: 5.5rem;
+            display: block;
+            animation: bloom 1.8s cubic-bezier(.4,0,.2,1) forwards, hbeat 2.2s 2s ease infinite;
+        }
+        @keyframes bloom {
+            0%   { transform:scale(0) rotate(-25deg); opacity:0; }
+            65%  { transform:scale(1.18) rotate(6deg); opacity:1; }
+            100% { transform:scale(1) rotate(0deg); opacity:1; }
+        }
+        @keyframes hbeat {
+            0%,100% { transform:scale(1); }
+            50%      { transform:scale(1.14); }
+        }
+
+        .hero-title {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(4.5rem,13vw,8.5rem);
+            font-weight: 700;
+            color: var(--deep-rose);
+            text-shadow: 3px 3px 0 rgba(212,114,106,.18);
+            margin: 14px 0 8px;
+            line-height: 1;
+            animation: fadeUp 1s .3s ease both;
+        }
+        .hero-sub {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: clamp(1rem,3vw,1.45rem);
+            color: var(--sage);
+            letter-spacing: 1.8px;
+            margin-bottom: 26px;
+            animation: fadeUp 1s .6s ease both;
+        }
+        .hero-row {
+            font-size: 2rem;
+            letter-spacing: 14px;
+            color: var(--sage);
+            animation: fadeUp 1s .9s ease both;
+        }
+        @keyframes fadeUp {
+            from { opacity:0; transform:translateY(28px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        .scroll-hint {
+            position: absolute; bottom: 28px; left: 50%;
+            transform: translateX(-50%);
+            color: var(--sage); font-size: 2rem; opacity: .55;
+            animation: bounce 2s ease infinite;
+        }
+        @keyframes bounce {
+            0%,100% { transform:translateX(-50%) translateY(0); }
+            50%      { transform:translateX(-50%) translateY(10px); }
+        }
+
+        /* ──────────────────────────────────────────
+           VINE DIVIDERS
+        ────────────────────────────────────────── */
+        .vine {
+            text-align: center;
+            font-size: 1.7rem;
+            letter-spacing: 10px;
+            color: var(--sage);
+            opacity: .55;
+            padding: 14px 0;
+        }
+
+        /* ──────────────────────────────────────────
+           LIBRARY + BOOK SECTION
+        ────────────────────────────────────────── */
+        .library-section {
+            position: relative;
+            background: linear-gradient(180deg, #1a0d05 0%, #2d1a0f 40%, #2d1a0f 60%, #1a0d05 100%);
+            padding: 70px 0 60px;
+            overflow: hidden;
+            z-index: 5;
+        }
+        /* warm lamp glow */
+        .library-section::before {
+            content: '';
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(255,180,80,0.15) 0%, transparent 55%),
+                radial-gradient(ellipse at 20% 80%, rgba(180,80,40,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        /* dust motes */
+        .dust-layer {
+            position: absolute; inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* ── CHANDELIER ── */
+        .chandelier {
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 180px; height: 80px;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .chandelier::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 2px; height: 30px;
+            background: #3a1f0c;
+        }
+        .ch-bulb {
+            position: absolute;
+            bottom: 8px;
+            width: 14px; height: 18px;
+            background: radial-gradient(circle at 50% 30%, #fff5c2, #f9a825 60%, #d4720a);
+            border-radius: 50% 50% 30% 30%;
+            box-shadow: 0 0 30px 12px rgba(255,180,80,0.45);
+            animation: bulbFlicker 4s ease-in-out infinite;
+        }
+        .ch-bulb.b1 { left: 30%; animation-delay: 0s; }
+        .ch-bulb.b2 { left: 50%; transform: translateX(-50%); animation-delay: 1.3s; }
+        .ch-bulb.b3 { right: 30%; animation-delay: 2.6s; }
+        @keyframes bulbFlicker {
+            0%,100% { opacity: 1; box-shadow: 0 0 30px 12px rgba(255,180,80,0.45); }
+            50%      { opacity: 0.85; box-shadow: 0 0 40px 16px rgba(255,200,100,0.6); }
+        }
+        .ch-bar {
+            position: absolute;
+            top: 30px; left: 15%; right: 15%;
+            height: 3px;
+            background: linear-gradient(90deg, #5a3018, #8b5a2a, #5a3018);
+            border-radius: 2px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        /* ── MOONLIGHT WINDOW ── */
+        .window {
+            position: absolute;
+            top: 60px;
+            width: 90px; height: 130px;
+            background: linear-gradient(180deg, rgba(180,200,255,0.4) 0%, rgba(120,150,220,0.2) 100%);
+            border: 5px solid #4a2a14;
+            border-radius: 6px 6px 0 0;
+            box-shadow:
+                0 0 50px rgba(180,200,255,0.4),
+                inset 0 0 30px rgba(255,255,255,0.2);
+            z-index: 2;
+        }
+        .window.left  { left: 30px; }
+        .window.right { right: 30px; }
+        .window::before {
+            content: '';
+            position: absolute;
+            top: 50%; left: 0; right: 0;
+            height: 4px;
+            background: #4a2a14;
+            transform: translateY(-2px);
+        }
+        .window::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0; left: 50%;
+            width: 4px;
+            background: #4a2a14;
+            transform: translateX(-2px);
+        }
+        /* moon inside window */
+        .moonlet {
+            position: absolute;
+            top: 18px; left: 50%;
+            transform: translateX(-50%);
+            width: 26px; height: 26px;
+            background: radial-gradient(circle at 35% 35%, #fff, #e0e0c8);
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255,255,255,0.6);
+            z-index: 3;
+        }
+
+        /* ── MAGICAL SPARKLES ── */
+        .magic-spark {
+            position: absolute;
+            width: 4px; height: 4px;
+            background: rgba(255,220,150,0.9);
+            border-radius: 50%;
+            box-shadow: 0 0 10px 4px rgba(255,200,100,0.6);
+            animation: sparkFloat linear infinite;
+            pointer-events: none;
+        }
+        @keyframes sparkFloat {
+            0%   { opacity: 0; transform: translate(0,0) scale(0.4); }
+            20%  { opacity: 1; }
+            80%  { opacity: 0.8; }
+            100% { opacity: 0; transform: translate(var(--dx,30px), var(--dy,-100px)) scale(1.4); }
+        }
+
+        /* aura around our book in shelf */
+        .our-book::after {
+            content: '';
+            position: absolute;
+            inset: -25px;
+            background: radial-gradient(ellipse, rgba(255,200,100,0.35) 0%, transparent 60%);
+            pointer-events: none;
+            animation: bookAura 3s ease-in-out infinite;
+            z-index: -1;
+        }
+        @keyframes bookAura {
+            0%,100% { opacity: 0.6; transform: scale(1); }
+            50%      { opacity: 1; transform: scale(1.15); }
+        }
+
+        /* aura around open book */
+        .open-book-wrap::after {
+            content: '';
+            position: absolute;
+            inset: -40px;
+            background: radial-gradient(ellipse, var(--aura-glow, rgba(255,180,80,0.18)) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 1.5s ease 1.6s;
+        }
+        .library-section.activate .open-book-wrap::after { opacity: 1; }
+
+        /* light beam from window */
+        .light-beam {
+            position: absolute;
+            width: 200px;
+            height: 400px;
+            background: linear-gradient(180deg, rgba(255,220,150,0.12) 0%, transparent 100%);
+            transform: skewX(-15deg);
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0;
+            animation: beamFade 6s ease-in-out infinite;
+        }
+        .light-beam.lb1 { top: 0; left: 5%; }
+        .light-beam.lb2 { top: 0; right: 5%; animation-delay: 2s; }
+        @keyframes beamFade {
+            0%,100% { opacity: 0.2; }
+            50%      { opacity: 0.5; }
+        }
+        .dust-mote {
+            position: absolute;
+            width: 2px; height: 2px;
+            background: rgba(255,200,150,0.5);
+            border-radius: 50%;
+            animation: dustFloat linear infinite;
+        }
+        @keyframes dustFloat {
+            0%   { transform: translateY(110vh) translateX(0); opacity: 0; }
+            20%  { opacity: 1; }
+            80%  { opacity: 0.6; }
+            100% { transform: translateY(-10vh) translateX(30px); opacity: 0; }
+        }
+
+        .library-title {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(2.2rem, 6vw, 3.5rem);
+            color: rgba(255,210,170,0.9);
+            text-align: center;
+            margin-bottom: 8px;
+            position: relative; z-index: 5;
+        }
+        .library-sub {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: rgba(255,200,150,0.5);
+            font-size: 1.05rem;
+            margin-bottom: 50px;
+            position: relative; z-index: 5;
+        }
+
+        /* ── BOOKSHELF ── */
+        .bookshelf {
+            max-width: 880px;
+            margin: 0 auto;
+            position: relative; z-index: 3;
+            padding: 0 20px;
+            perspective: 2000px;
+        }
+        .shelf {
+            background:
+                linear-gradient(180deg, #6b3e1e 0%, #4a2a14 60%, #3a1f0c 100%);
+            height: 130px;
+            display: flex;
+            align-items: flex-end;
+            padding: 0 22px;
+            gap: 3px;
+            box-shadow:
+                0 6px 0 #2a1408,
+                0 12px 25px rgba(0,0,0,0.6),
+                inset 0 2px 0 rgba(255,180,100,0.15);
+            position: relative;
+            margin-bottom: 18px;
+        }
+        .shelf::after {
+            content: '';
+            position: absolute;
+            bottom: -6px; left: -8px; right: -8px;
+            height: 14px;
+            background: linear-gradient(180deg, #4a2a14, #1a0d05);
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+        }
+
+        .bk {
+            width: var(--w, 22px);
+            height: var(--h, 120px);
+            background: linear-gradient(90deg, var(--c1) 0%, var(--c2) 30%, var(--c1) 100%);
+            border-radius: 1px 1px 0 0;
+            box-shadow:
+                inset -2px 0 4px rgba(0,0,0,0.4),
+                inset 2px 0 3px rgba(255,255,255,0.05),
+                0 1px 0 rgba(0,0,0,0.3);
+            position: relative;
+            flex-shrink: 0;
+        }
+        .bk::before {
+            content: '';
+            position: absolute;
+            top: 10px; left: 0; right: 0;
+            height: 1px;
+            background: rgba(0,0,0,0.3);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.05);
+        }
+        .bk::after {
+            content: '';
+            position: absolute;
+            bottom: 8px; left: 0; right: 0;
+            height: 1px;
+            background: rgba(0,0,0,0.3);
+            box-shadow: 0 -4px 0 rgba(0,0,0,0.3);
+        }
+
+        /* OUR BOOK — special */
+        .our-book {
+            width: 32px;
+            height: 145px;
+            background:
+                linear-gradient(90deg,
+                    #6b1a2a 0%,
+                    #c44e6a 25%,
+                    #d4404f 50%,
+                    #c44e6a 75%,
+                    #6b1a2a 100%);
+            border-top: 5px solid #c4962a;
+            border-bottom: 5px solid #8b6a1a;
+            box-shadow:
+                0 0 30px rgba(212,150,40,0.4),
+                inset -3px 0 8px rgba(0,0,0,0.5),
+                inset 3px 0 4px rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: transform 0.6s ease, box-shadow 0.6s ease;
+            position: relative;
+            transform-origin: bottom center;
+            animation: bookGlow 3s ease-in-out infinite;
+            z-index: 5;
+        }
+        @keyframes bookGlow {
+            0%, 100% { filter: drop-shadow(0 0 15px rgba(212,150,40,0.5)); }
+            50%      { filter: drop-shadow(0 0 30px rgba(255,200,100,0.85)); }
+        }
+        .our-book::before, .our-book::after { display: none; }
+
+        .spine-title {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(-90deg);
+            color: #f4c430;
+            font-family: 'Caveat', cursive;
+            font-weight: 700;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            letter-spacing: 1px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+        }
+
+        /* ── PULL OUT ANIMATION (when section in view) ── */
+        .library-section.activate .our-book {
+            animation: pullOut 2.5s cubic-bezier(0.34, 1.3, 0.64, 1) forwards;
+        }
+        @keyframes pullOut {
+            0%   { transform: translateY(0) translateZ(0) rotateX(0); opacity: 1; }
+            30%  { transform: translateY(-30px) translateZ(60px) rotateX(0); opacity: 1; }
+            60%  { transform: translateY(-80px) translateZ(200px) rotateX(0deg) rotateY(0deg) scale(1.2); opacity: 0.6; }
+            100% { transform: translateY(-150px) translateZ(400px) rotateX(0deg) rotateY(0deg) scale(0.4); opacity: 0; }
+        }
+
+        /* ── OPEN BOOK ── */
+        .open-book-wrap {
+            position: relative;
+            max-width: 900px;
+            margin: 40px auto 0;
+            padding: 0 20px;
+            z-index: 4;
+            perspective: 2500px;
+        }
+        .open-book {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            aspect-ratio: 1.7/1.1;
+            opacity: 0;
+            transform: translateY(80px) scale(0.6) rotateX(-30deg);
+            transition: opacity 1.2s ease 1.4s, transform 1.6s cubic-bezier(0.34, 1.4, 0.64, 1) 1.4s;
+            box-shadow:
+                0 50px 100px rgba(0,0,0,0.8),
+                0 25px 60px rgba(212,150,40,0.15);
+            border-radius: 4px;
+        }
+        .library-section.activate .open-book {
+            opacity: 1;
+            transform: translateY(0) scale(1) rotateX(0deg);
+        }
+
+        /* book pages */
+        .page {
+            background-color: var(--page-tint, #fff8e8);
+            background-image:
+                radial-gradient(ellipse at 30% 20%, rgba(139,90,43,0.08) 0%, transparent 40%),
+                radial-gradient(ellipse at 70% 80%, rgba(139,90,43,0.1) 0%, transparent 40%),
+                linear-gradient(180deg, transparent 0%, rgba(139,90,43,0.06) 100%);
+            padding: 36px 32px;
+            font-family: 'Caveat', cursive;
+            font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+            line-height: 1.85;
+            color: #3a2010;
+            overflow: hidden;
+            position: relative;
+            transition: background-color 0.7s ease;
+        }
+        /* corner emoji decoration on each page */
+        .page::before {
+            content: var(--page-emoji, '🌸');
+            position: absolute;
+            top: 14px;
+            font-size: 1.5rem;
+            opacity: 0.35;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        .page.left::before  { left: 18px; }
+        .page.right::before { right: 18px; }
+        .page:hover::before { opacity: 0.65; transform: rotate(15deg) scale(1.15); }
+        .page.left {
+            border-radius: 4px 0 0 4px;
+            border-right: 1px solid rgba(110,80,40,0.15);
+            box-shadow: inset -20px 0 30px rgba(0,0,0,0.12);
+        }
+        .page.right {
+            border-radius: 0 4px 4px 0;
+            box-shadow: inset 20px 0 30px rgba(0,0,0,0.12);
+        }
+
+        /* center binding */
+        .open-book::before {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            background: linear-gradient(90deg,
+                transparent 0%,
+                rgba(0,0,0,0.25) 30%,
+                rgba(0,0,0,0.4) 50%,
+                rgba(0,0,0,0.25) 70%,
+                transparent 100%);
+            pointer-events: none;
+            z-index: 5;
+        }
+        /* binding ribbon highlight */
+        .open-book::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            background: rgba(139,90,43,0.4);
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .page-heading {
+            font-family: 'Caveat', cursive;
+            font-size: 1.6rem;
+            color: var(--page-accent, #9e2a3a);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+            transition: color 0.7s ease;
+        }
+        .page-heading::before, .page-heading::after {
+            content: ' ~ ';
+            color: #c4962a;
+        }
+        .page-chapter {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            text-align: center;
+            color: rgba(110,60,20,0.5);
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+        .page-text {
+            margin-bottom: 14px;
+        }
+        .page-sig {
+            text-align: right;
+            font-size: 1.4rem;
+            color: var(--page-accent, #9e2a3a);
+            margin-top: 18px;
+            transition: color 0.7s ease;
+        }
+        .page-num {
+            position: absolute;
+            bottom: 12px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: rgba(110,60,20,0.45);
+            font-size: 0.75rem;
+        }
+        .page.left .page-num  { left: 36px; }
+        .page.right .page-num { right: 36px; }
+
+        /* ribbon bookmark */
+        .ribbon {
+            position: absolute;
+            top: -6px; right: 40px;
+            width: 28px; height: 80px;
+            background: linear-gradient(180deg, #c44e6a, #8b1a2a);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            z-index: 10;
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+            transition: transform 0.4s ease 2s;
+            transform: translateY(-40px);
+        }
+        .library-section.activate .ribbon { transform: translateY(0); }
+
+        /* swap pages button */
+        .page-nav {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            margin: 30px auto 0;
+            position: relative; z-index: 5;
+            opacity: 0;
+            transition: opacity 1s ease 2.6s;
+        }
+        .library-section.activate .page-nav { opacity: 1; }
+        .page-btn {
+            background: rgba(255,210,170,0.12);
+            border: 1px solid rgba(255,200,150,0.3);
+            color: rgba(255,220,180,0.85);
+            padding: 8px 22px;
+            border-radius: 40px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.05rem;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            transition: background 0.3s;
+        }
+        .page-btn:hover { background: rgba(255,210,170,0.25); }
+        .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .page-indicator {
+            color: rgba(255,200,150,0.6);
+            font-family: 'Caveat', cursive;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+        }
+
+        @media (max-width: 640px) {
+            .shelf { height: 100px; }
+            .bk { height: calc(var(--h, 120px) * 0.75); width: calc(var(--w, 22px) * 0.85); }
+            .our-book { height: 110px; width: 26px; }
+            .open-book { aspect-ratio: 1.2/1.4; grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+            .page.left  { border-radius: 4px 4px 0 0; border-right: none; border-bottom: 1px solid rgba(110,80,40,0.15); box-shadow: inset 0 -20px 30px rgba(0,0,0,0.12); }
+            .page.right { border-radius: 0 0 4px 4px; box-shadow: inset 0 20px 30px rgba(0,0,0,0.12); }
+            .open-book::before, .open-book::after { display: none; }
+        }
+
+        /* ──────────────────────────────────────────
+           MEMORIES (POLAROID SCRAPBOOK)
+        ────────────────────────────────────────── */
+        .mem-section {
+            padding: 30px 20px 80px;
+            position: relative; z-index: 5;
+        }
+        .mem-header {
+            text-align: center;
+            padding: 20px 0 36px;
+        }
+        .mem-header h2 {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(2.4rem,7vw,4rem);
+            color: var(--deep-sage);
+            margin-bottom: 6px;
+        }
+        .mem-header p {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--rose);
+            font-size: 1.05rem;
+        }
+
+        .grid {
+            max-width: 1120px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px,1fr));
+            gap: 44px 30px;
+            padding: 16px 8px;
+        }
+
+        .card {
+            background: #fffdf8;
+            padding: 12px 12px 52px;
+            border-radius: 2px;
+            box-shadow:
+                0 4px 6px rgba(0,0,0,.08),
+                0 12px 30px rgba(0,0,0,.11);
+            position: relative;
+            opacity: 0;
+            transform: translateY(44px) rotate(var(--r,0deg));
+            transition: opacity .75s ease, transform .75s ease, box-shadow .3s ease;
+        }
+        .card.vis {
+            opacity: 1;
+            transform: translateY(0) rotate(var(--r,0deg));
+        }
+        .card:hover {
+            transform: translateY(-10px) rotate(0deg) scale(1.04) !important;
+            box-shadow:
+                0 18px 40px rgba(0,0,0,.16),
+                0 30px 70px rgba(0,0,0,.12);
+            z-index: 20;
+        }
+
+        /* photo area */
+        .photo {
+            width: 100%;
+            aspect-ratio: 1;
+            overflow: hidden;
+            background: var(--bg, linear-gradient(135deg,#ffd6e7,#ff8fa3));
+            position: relative;
+        }
+        .photo img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform .5s ease;
+        }
+        .card:hover .photo img { transform: scale(1.06); }
+
+        /* polaroid caption strip */
+        .strip {
+            position: absolute; bottom: 0; left: 0; right: 0;
+            height: 52px;
+            display: flex; align-items: center; justify-content: center;
+            padding: 0 12px;
+        }
+        .strip span {
+            font-family: 'Caveat', cursive;
+            font-size: 1rem;
+            color: #3a2020;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        /* number badge */
+        .num {
+            position: absolute; top: 8px; right: 10px;
+            font-family: 'Caveat', cursive;
+            font-size: 1rem;
+            color: rgba(158,64,64,.4);
+        }
+
+        /* detail panel below photo */
+        .detail {
+            padding: 10px 10px 8px;
+            border-top: 1px solid rgba(0,0,0,.04);
+        }
+        .dtitle {
+            font-family: 'Caveat', cursive;
+            font-size: 1.2rem;
+            color: var(--deep-rose);
+            margin-bottom: 5px;
+        }
+        .dtext {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: .86rem;
+            color: #7a5a5a;
+            line-height: 1.6;
+        }
+        .tag {
+            display: inline-block;
+            margin-top: 8px;
+            background: linear-gradient(135deg,var(--rose),var(--lavender));
+            color: #fff;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: .74rem;
+            font-family: 'Lato', sans-serif;
+        }
+
+        /* ──────────────────────────────────────────
+           FOOTER
+        ────────────────────────────────────────── */
+        footer {
+            text-align: center;
+            padding: 70px 20px 90px;
+            background: linear-gradient(0deg,#fce8e4,var(--cream));
+            position: relative; z-index: 5;
+        }
+        .ft-icon {
+            font-size: 4.5rem; display: block;
+            animation: hbeat 2s ease infinite;
+            filter: drop-shadow(0 0 14px rgba(212,114,106,.5));
+        }
+        .ft-title {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(2rem,6vw,3.2rem);
+            color: var(--deep-rose);
+            margin: 16px 0 10px;
+        }
+        .ft-sub {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--sage);
+            font-size: 1.05rem;
+        }
+        .ft-row { font-size: 2.2rem; letter-spacing: 12px; margin-top: 22px; display: block; }
+        .moon-btn {
+            display: inline-block;
+            margin-top: 32px;
+            background: linear-gradient(135deg, #1a1a3e, #3d1b6e);
+            color: #fff;
+            font-family: 'Caveat', cursive;
+            font-size: 1.4rem;
+            padding: 14px 36px;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 0 30px rgba(120,80,200,0.4), 0 8px 20px rgba(0,0,0,0.2);
+            border: 1px solid rgba(180,140,255,0.3);
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+        .moon-btn:hover {
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 0 50px rgba(120,80,200,0.6), 0 12px 30px rgba(0,0,0,0.25);
+            background: linear-gradient(135deg, #22215a, #5a2a9e);
+        }
+        .moon-btn span { margin-right: 6px; }
+
+        /* ── EXPLORE GRID ── */
+        .explore-section {
+            padding: 60px 20px 40px;
+            position: relative; z-index: 5;
+            max-width: 1080px; margin: 0 auto;
+        }
+        .explore-title {
+            font-family: 'Caveat', cursive;
+            font-size: clamp(2.2rem, 6vw, 3.5rem);
+            color: var(--deep-rose);
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .explore-sub {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--sage);
+            margin-bottom: 36px;
+        }
+        .explore-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 22px;
+        }
+        .ex-card {
+            background: rgba(255,255,255,0.85);
+            border: 1px solid rgba(212,114,106,0.18);
+            border-radius: 22px;
+            padding: 26px 22px;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(8px);
+        }
+        .ex-card::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--c1,#ffd6e7), var(--c2,#d4726a));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .ex-card:hover {
+            transform: translateY(-8px) rotate(-1deg);
+            box-shadow: 0 20px 50px rgba(212,114,106,0.2);
+        }
+        .ex-card:hover::before { opacity: 0.15; }
+        .ex-card > * { position: relative; z-index: 1; }
+        .ex-emoji {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            display: inline-block;
+            transition: transform 0.4s;
+        }
+        .ex-card:hover .ex-emoji { transform: scale(1.2) rotate(8deg); }
+        .ex-name {
+            font-family: 'Caveat', cursive;
+            font-size: 1.5rem;
+            color: var(--deep-rose);
+            font-weight: 700;
+        }
+        .ex-desc {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 0.85rem;
+            color: var(--sage);
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        /* ── SECRET HEART (footer) ── */
+        .ft-icon { cursor: pointer; user-select: none; }
+        .ft-icon.glow {
+            animation: secretGlow 0.6s ease;
+            filter: drop-shadow(0 0 30px rgba(255,150,180,0.9)) !important;
+        }
+        @keyframes secretGlow {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.4); }
+            100% { transform: scale(1); }
+        }
+        #secretReveal {
+            position: fixed;
+            bottom: 24px; right: 24px;
+            background: linear-gradient(135deg, #1a0d2e, #3d1b6e);
+            border: 1px solid rgba(255,180,200,0.4);
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 22px;
+            border-radius: 50px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.1rem;
+            box-shadow: 0 0 30px rgba(180,100,200,0.5), 0 8px 25px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(20px) scale(0.9);
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 1000;
+            pointer-events: none;
+        }
+        #secretReveal.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: all;
+            animation: secretFloat 2s ease infinite alternate;
+        }
+        @keyframes secretFloat {
+            from { transform: translateY(0) scale(1); }
+            to   { transform: translateY(-6px) scale(1.03); }
+        }
+
+        /* ── LOADER ── */
+        #pageLoader {
+            position: fixed; inset: 0;
+            background: var(--cream);
+            z-index: 9999;
+            display: flex; align-items: center; justify-content: center;
+            flex-direction: column;
+            transition: opacity 1s ease, visibility 1s ease;
+        }
+        #pageLoader.hide { opacity: 0; visibility: hidden; }
+        .loader-rose {
+            width: 110px; height: 110px;
+            animation: roseSway 2s ease-in-out infinite;
+        }
+        @keyframes roseSway {
+            0%,100% { transform: rotate(-6deg) scale(0.95); }
+            50%     { transform: rotate(6deg) scale(1.05); }
+        }
+        .loader-rose .petal-anim { transform-origin: 50px 50px; }
+        .loader-text {
+            margin-top: 22px;
+            font-family: 'Caveat', cursive;
+            font-size: 1.5rem;
+            color: var(--deep-rose);
+            letter-spacing: 3px;
+            animation: loaderText 1.5s ease infinite;
+        }
+        @keyframes loaderText {
+            0%,100% { opacity: 0.5; }
+            50%     { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- PAGE LOADER -->
+<div id="pageLoader">
+    <svg class="loader-rose" viewBox="0 0 100 100">
+        <g class="petal-anim">
+            <ellipse cx="50" cy="28" rx="10" ry="18" fill="#d4726a"/>
+            <ellipse cx="50" cy="28" rx="10" ry="18" fill="#d4726a" transform="rotate(60 50 50)"/>
+            <ellipse cx="50" cy="28" rx="10" ry="18" fill="#e8827a" transform="rotate(120 50 50)"/>
+            <ellipse cx="50" cy="28" rx="10" ry="18" fill="#e8827a" transform="rotate(180 50 50)"/>
+            <ellipse cx="50" cy="28" rx="10" ry="18" fill="#d4726a" transform="rotate(240 50 50)"/>
+            <ellipse cx="50" cy="28" rx="10" ry="18" fill="#d4726a" transform="rotate(300 50 50)"/>
+            <circle cx="50" cy="50" r="14" fill="#f9c74f"/>
+        </g>
+    </svg>
+    <div class="loader-text">our garden 🌸</div>
+</div>
+
+<div id="fireflyLayer"></div>
+<div id="petalLayer"></div>
+
+<!-- ── HERO ── -->
+<section class="hero">
+    <div class="arch"></div>
+
+    <!-- corner SVG flowers -->
+    <svg class="cf tl" width="80" height="80" viewBox="0 0 80 80">
+        <g transform="translate(40,40)">
+            <ellipse cx="0" cy="-22" rx="8" ry="14" fill="#e8827a" opacity=".7"/>
+            <ellipse cx="0" cy="-22" rx="8" ry="14" fill="#e8827a" opacity=".7" transform="rotate(60)"/>
+            <ellipse cx="0" cy="-22" rx="8" ry="14" fill="#ffa090" opacity=".7" transform="rotate(120)"/>
+            <ellipse cx="0" cy="-22" rx="8" ry="14" fill="#ffa090" opacity=".7" transform="rotate(180)"/>
+            <ellipse cx="0" cy="-22" rx="8" ry="14" fill="#e8827a" opacity=".7" transform="rotate(240)"/>
+            <ellipse cx="0" cy="-22" rx="8" ry="14" fill="#e8827a" opacity=".7" transform="rotate(300)"/>
+            <circle cx="0" cy="0" r="10" fill="#f4c430"/>
+        </g>
+    </svg>
+    <svg class="cf tr" width="80" height="80" viewBox="0 0 80 80">
+        <g transform="translate(40,40)">
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#9b7fb5" opacity=".7"/>
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#9b7fb5" opacity=".7" transform="rotate(72)"/>
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#c4a8d4" opacity=".7" transform="rotate(144)"/>
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#c4a8d4" opacity=".7" transform="rotate(216)"/>
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#9b7fb5" opacity=".7" transform="rotate(288)"/>
+            <circle cx="0" cy="0" r="9" fill="#fffacc"/>
+        </g>
+    </svg>
+    <svg class="cf bl" width="70" height="70" viewBox="0 0 70 70">
+        <g transform="translate(35,35)">
+            <ellipse cx="0" cy="-18" rx="7" ry="12" fill="#7fa67c" opacity=".65"/>
+            <ellipse cx="0" cy="-18" rx="7" ry="12" fill="#7fa67c" opacity=".65" transform="rotate(90)"/>
+            <ellipse cx="0" cy="-18" rx="7" ry="12" fill="#5c8a6b" opacity=".65" transform="rotate(180)"/>
+            <ellipse cx="0" cy="-18" rx="7" ry="12" fill="#5c8a6b" opacity=".65" transform="rotate(270)"/>
+            <circle cx="0" cy="0" r="8" fill="#f4c430"/>
+        </g>
+    </svg>
+    <svg class="cf br" width="72" height="72" viewBox="0 0 72 72">
+        <g transform="translate(36,36)">
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#e8827a" opacity=".65"/>
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#ffa090" opacity=".65" transform="rotate(60)"/>
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#e8827a" opacity=".65" transform="rotate(120)"/>
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#ffa090" opacity=".65" transform="rotate(180)"/>
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#e8827a" opacity=".65" transform="rotate(240)"/>
+            <ellipse cx="0" cy="-20" rx="7" ry="13" fill="#ffa090" opacity=".65" transform="rotate(300)"/>
+            <circle cx="0" cy="0" r="9" fill="#ffdd66"/>
+        </g>
+    </svg>
+
+    <span class="hero-bloom">🌸</span>
+    <h1 class="hero-title">me & betssy</h1>
+    <p class="hero-sub">a garden of every moment i treasure with you</p>
+    <div class="hero-row">🌿 🌺 🌼 🌺 🌿</div>
+    <div class="scroll-hint">↓</div>
+</section>
+
+<!-- ── LIBRARY + BOOK ── -->
+<section class="library-section" id="librarySection">
+    <div class="dust-layer" id="dustLayer"></div>
+
+    <!-- magical decor -->
+    <div class="chandelier">
+        <div class="ch-bar"></div>
+        <div class="ch-bulb b1"></div>
+        <div class="ch-bulb b2"></div>
+        <div class="ch-bulb b3"></div>
+    </div>
+    <div class="window left">
+        <div class="moonlet"></div>
+    </div>
+    <div class="window right">
+        <div class="moonlet"></div>
+    </div>
+    <div class="light-beam lb1"></div>
+    <div class="light-beam lb2"></div>
+
+    <h2 class="library-title">our library 📚</h2>
+    <p class="library-sub">scroll down and watch our book come off the shelf</p>
+
+    <!-- bookshelf -->
+    <div class="bookshelf">
+        <div class="shelf" id="shelfTop"></div>
+        <div class="shelf" id="shelfBottom"></div>
+    </div>
+
+    <!-- open book reveal -->
+    <div class="open-book-wrap">
+        <div class="open-book" id="openBook">
+            <div class="ribbon"></div>
+            <div class="page left" id="pageLeft">
+                <div class="page-content"></div>
+                <div class="page-num">— 1 —</div>
+            </div>
+            <div class="page right" id="pageRight">
+                <div class="page-content"></div>
+                <div class="page-num">— 2 —</div>
+            </div>
+        </div>
+
+        <div class="page-nav">
+            <button class="page-btn" id="prevPage">← previous</button>
+            <div class="page-indicator" id="pageIndicator">1 / 5</div>
+            <button class="page-btn" id="nextPage">next →</button>
+        </div>
+    </div>
+</section>
+
+<!-- ── MEMORIES ── -->
+<section class="mem-section">
+    <div class="vine">🌿 ~ 🌸 ~ 🌿 ~ 🌸 ~ 🌿</div>
+    <div class="mem-header">
+        <h2>all our memories</h2>
+        <p>the little moments that made us everything</p>
+    </div>
+
+    <div class="grid">
+
+        <!-- 1 fire alarm -->
+        <div class="card" style="--r:-3deg;--bg:linear-gradient(135deg,#ffe0eb,#ff8fa3)">
+            <span class="num">01</span>
+            <div class="photo"><img src="images/memory1.jpg" alt="" onerror="this.style.display='none'"></div>
+            <div class="detail">
+                <div class="dtitle">🚨 the fire alarm</div>
+                <p class="dtext">the alarm went off and there you were and i was so nervous and awkward and scared but that was the moment everything started</p>
+                <span class="tag">✨ where it all began</span>
+            </div>
+            <div class="strip"><span>how we met 🌸</span></div>
+        </div>
+
+        <!-- 2 eyes -->
+        <div class="card" style="--r:2.5deg;--bg:linear-gradient(135deg,#d8c4f5,#9b7fb5)">
+            <span class="num">02</span>
+            <div class="photo"><img src="images/memory2.jpg" alt="" onerror="this.style.display='none'"></div>
+            <div class="detail">
+                <div class="dtitle">👁️ she looked into my eyes</div>
+                <p class="dtext">you got so close to look at my eyes and i panicked thinking something was in them but you just wanted to see them better and that made me feel so seen</p>
+                <span class="tag">💫 you saw me</span>
+            </div>
+            <div class="strip"><span>look closer 🫶</span></div>
+        </div>
+
+        <!-- 3 meowl -->
+        <div class="card" style="--r:-1.5deg;--bg:linear-gradient(135deg,#ffe4a0,#e6b020)">
+            <span class="num">03</span>
+            <div class="photo"><img src="images/memory3.jpg" alt="" onerror="this.style.display='none'"></div>
+            <div class="detail">
+                <div class="dtitle">🐱 the meowl era</div>
+                <p class="dtext">i used to send you the most ridiculous meowl videos just to make you smile and it worked every single time and that became our thing forever</p>
+                <span class="tag">🐾 our inside joke forever</span>
+            </div>
+            <div class="strip"><span>meowl 🦁</span></div>
+        </div>
+
+        <!-- 4 heda -->
+        <div class="card" style="--r:3.5deg;--bg:linear-gradient(135deg,#b3d9ff,#5a9fd4)">
+            <span class="num">04</span>
+            <div class="photo"><img src="images/memory4.jpg" alt="" onerror="this.style.display='none'"></div>
+            <div class="detail">
+                <div class="dtitle">🛡️ i had your back</div>
+                <p class="dtext">when heda came around i wasnt gonna let anything happen to you i stepped in because thats what you do for someone you love</p>
+                <span class="tag">💪 always got you</span>
+            </div>
+            <div class="strip"><span>your protector 🌹</span></div>
+        </div>
+
+        <!-- 5 auditorium -->
+        <div class="card" style="--r:-2deg;--bg:linear-gradient(135deg,#ffd6e7,#c9749e)">
+            <span class="num">05</span>
+            <div class="photo"><img src="images/memory5.jpg" alt="" onerror="this.style.display='none'"></div>
+            <div class="detail">
+                <div class="dtitle">🎭 side by side</div>
+                <p class="dtext">sitting next to you awkward and happy at the same time just being around you was always my favorite place in the whole world</p>
+                <span class="tag">🥰 my favorite place</span>
+            </div>
+            <div class="strip"><span>just us 💕</span></div>
+        </div>
+
+        <!-- 6 shuttle -->
+        <div class="card" style="--r:2.8deg;--bg:linear-gradient(135deg,#c8e6c9,#4caf67)">
+            <span class="num">06</span>
+            <div class="photo"><img src="images/memory6.jpg" alt="" onerror="this.style.display='none'"></div>
+            <div class="detail">
+                <div class="dtitle">🚌 bethel to hampton</div>
+                <p class="dtext">riding the shuttle together with the world rolling past the window and all i could think about was how happy i was just sitting next to you</p>
+                <span class="tag">🌿 our little journey</span>
+            </div>
+            <div class="strip"><span>shuttle days 🌸</span></div>
+        </div>
+
+        <!-- 7 dandelions -->
+        <div class="card" style="--r:-4deg;--bg:linear-gradient(135deg,#fffacc,#f4c430)">
+            <span class="num">07</span>
+            <div class="photo"><img src="images/memory7.jpg" alt="" onerror="this.style.display='none'"></div>
+            <div class="detail">
+                <div class="dtitle">🌼 flowers in our hair</div>
+                <p class="dtext">we put those little dandelions in our hair and my heart just melted because you looked so beautiful and everything felt so perfect in that moment</p>
+                <span class="tag">💛 my heart melted</span>
+            </div>
+            <div class="strip"><span>dandelion day 🌻</span></div>
+        </div>
+
+        <!-- 8 67 -->
+        <div class="card" style="--r:1.5deg;--bg:linear-gradient(135deg,#b3e0ff,#0066cc)">
+            <span class="num">08</span>
+            <div class="photo"><img src="images/memory8.jpg" alt="" onerror="this.style.display='none'"></div>
+            <div class="detail">
+                <div class="dtitle">🔵 our 67 era</div>
+                <p class="dtext">the whole 67 phase and all the happiness that came with it those were some of the silliest and best times we had together and i loved every second</p>
+                <span class="tag">✨ so much happiness</span>
+            </div>
+            <div class="strip"><span>67 forever 🔥</span></div>
+        </div>
+
+        <!-- 9 roblox -->
+        <div class="card" style="--r:-2.5deg;--bg:linear-gradient(135deg,#ffe0cc,#e05520)">
+            <span class="num">09</span>
+            <div class="photo"><img src="images/memory9.jpg" alt="" onerror="this.style.display='none'"></div>
+            <div class="detail">
+                <div class="dtitle">🎮 long nights on call</div>
+                <p class="dtext">the nights we stayed up playing roblox and fell asleep on the call and woke up and you were still there those were some of my favorite nights ever</p>
+                <span class="tag">🌙 best nights ever</span>
+            </div>
+            <div class="strip"><span>sleeping on call 🥱</span></div>
+        </div>
+
+        <!-- 10 snuck photos -->
+        <div class="card" style="--r:3deg;--bg:linear-gradient(135deg,#ffd6e9,#e0327a)">
+            <span class="num">10</span>
+            <div class="photo"><img src="images/memory10.jpg" alt="" onerror="this.style.display='none'"></div>
+            <div class="detail">
+                <div class="dtitle">📸 your sneaky little photos</div>
+                <p class="dtext">the way you would sneak little photos of me and i pretended not to notice but honestly it always made my whole entire day every single time</p>
+                <span class="tag">📷 caught you betssy</span>
+            </div>
+            <div class="strip"><span>sneaky betssy 🌹</span></div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ── EXPLORE GRID ── -->
+<section class="explore-section">
+    <div class="vine">🌿 ~ 🌸 ~ 🌿 ~ 🌸 ~ 🌿</div>
+    <h2 class="explore-title">more for you 💕</h2>
+    <p class="explore-sub">little corners of this garden i made just for you</p>
+    <div class="explore-grid">
+        <a class="ex-card" href="moon.html" style="--c1:#3d1b6e;--c2:#9b7fb5">
+            <div class="ex-emoji">🌙</div>
+            <div class="ex-name">to the moon and back</div>
+            <div class="ex-desc">scroll through space with me</div>
+        </a>
+        <a class="ex-card" href="firsttext.html" style="--c1:#1c1c1e;--c2:#34c759">
+            <div class="ex-emoji">💬</div>
+            <div class="ex-name">our first text</div>
+            <div class="ex-desc">heyyyy ↔ who dis</div>
+        </a>
+        <a class="ex-card" href="songs.html" style="--c1:#d4726a;--c2:#9b7fb5">
+            <div class="ex-emoji">🎵</div>
+            <div class="ex-name">our songs</div>
+            <div class="ex-desc">five songs that always meant you</div>
+        </a>
+        <a class="ex-card" href="things.html" style="--c1:#ffc107;--c2:#d4726a">
+            <div class="ex-emoji">🌷</div>
+            <div class="ex-name">things i love about you</div>
+            <div class="ex-desc">30 reasons that bloom as you scroll</div>
+        </a>
+        <a class="ex-card" href="countdown.html" style="--c1:#c44e7a;--c2:#ffb74d">
+            <div class="ex-emoji">⏳</div>
+            <div class="ex-name">since october 3</div>
+            <div class="ex-desc">the world has been counting since you said yes</div>
+        </a>
+        <a class="ex-card" href="jar.html" style="--c1:#d4a574;--c2:#8b6342">
+            <div class="ex-emoji">🫙</div>
+            <div class="ex-name">the jar</div>
+            <div class="ex-desc">pull out a folded note whenever you need one</div>
+        </a>
+        <a class="ex-card" href="drafts.html" style="--c1:#1c1c2e;--c2:#5050aa">
+            <div class="ex-emoji">💭</div>
+            <div class="ex-name">drafts</div>
+            <div class="ex-desc">things i typed but never hit send</div>
+        </a>
+        <a class="ex-card" href="openwhen.html" style="--c1:#c89a7e;--c2:#9e4040">
+            <div class="ex-emoji">✉️</div>
+            <div class="ex-name">open me when</div>
+            <div class="ex-desc">a letter for every kind of day you might have</div>
+        </a>
+        <a class="ex-card" href="coin.html" style="--c1:#f4c430;--c2:#c44e7a">
+            <div class="ex-emoji">🪙</div>
+            <div class="ex-name">flip a coin</div>
+            <div class="ex-desc">every flip lands on a memory of you</div>
+        </a>
+        <a class="ex-card" href="map.html" style="--c1:#d4b070;--c2:#6b2a1a">
+            <div class="ex-emoji">🗺️</div>
+            <div class="ex-name">the map of us</div>
+            <div class="ex-desc">every place that ever held a memory</div>
+        </a>
+        <a class="ex-card" href="candle.html" style="--c1:#000;--c2:#ff9800">
+            <div class="ex-emoji">🕯️</div>
+            <div class="ex-name">a candle for you</div>
+            <div class="ex-desc">light it and watch the words rise</div>
+        </a>
+    </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+    <div class="vine">🌿 🌸 🌺 🌸 🌿</div>
+    <span class="ft-icon" id="secretHeart">💖</span>
+    <div class="ft-title">forever in my heart betssy</div>
+    <p class="ft-sub">every flower in this garden has your name on it</p>
+    <span class="ft-row">🌸 🌺 🌼 🌻 🌹</span>
+    <a href="moon.html" class="moon-btn"><span>🌙</span> i love you to the moon and back</a>
+</footer>
+
+<!-- Secret reveal button (appears after 5 clicks on the footer heart) -->
+<a href="secret.html" id="secretReveal">✨ a secret for you ✨</a>
+
+<script>
+// ── Fireflies ──
+const fLayer = document.getElementById('fireflyLayer');
+function fly() {
+    const f = document.createElement('div');
+    f.classList.add('firefly');
+    const s = Math.random() * 3 + 2;
+    const dur = Math.random() * 7 + 6;
+    const dx = (Math.random() - .5) * 260;
+    const dy = (Math.random() - .5) * 260;
+    f.style.cssText = `
+        width:${s}px;height:${s}px;
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        --dx:${dx}px;--dy:${dy}px;
+        animation-duration:${dur}s;
+        animation-delay:${Math.random()*4}s`;
+    fLayer.appendChild(f);
+    setTimeout(() => f.remove(), (dur + 4) * 1000);
+}
+for (let i = 0; i < 50; i++) setTimeout(fly, i * 180);
+setInterval(fly, 420);
+
+// ── Petals ──
+const pLayer = document.getElementById('petalLayer');
+const pColors = ['#ffb3c6','#ffc4d0','#d4a5c9','#f4c430','#c8e6c9','#ffe0b3','#ffcce0','#b2dfdb'];
+function petal() {
+    const p = document.createElement('div');
+    p.classList.add('petal');
+    const size = Math.random() * 13 + 6;
+    const dur  = Math.random() * 9 + 8;
+    const del  = Math.random() * 4;
+    p.style.cssText = `
+        width:${size}px;height:${size}px;
+        left:${Math.random()*100}%;
+        background:${pColors[Math.floor(Math.random()*pColors.length)]};
+        animation-duration:${dur}s;
+        animation-delay:${del}s;opacity:.78`;
+    pLayer.appendChild(p);
+    setTimeout(() => p.remove(), (dur + del) * 1000);
+}
+for (let i = 0; i < 22; i++) setTimeout(petal, i * 140);
+setInterval(petal, 380);
+
+// ── Scroll reveal ──
+const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('vis'); });
+}, { threshold: .1 });
+document.querySelectorAll('.card').forEach(c => io.observe(c));
+
+// ── LIBRARY: populate shelves with many books ──
+const bookPalette = [
+    ['#3a4a6a','#1a2a4a'], ['#6a3a4a','#3a1a2a'], ['#3a6a4a','#1a4a2a'],
+    ['#6a5a3a','#3a3a1a'], ['#5a3a6a','#2a1a3a'], ['#3a3a3a','#1a1a1a'],
+    ['#6a4a3a','#3a2a1a'], ['#3a5a5a','#1a3a3a'], ['#5a4a3a','#3a2a1a'],
+    ['#4a3a6a','#2a1a4a'], ['#6a6a3a','#3a3a1a'], ['#3a4a3a','#1a2a1a'],
+    ['#5a3a3a','#3a1a1a'], ['#4a3a5a','#2a1a3a'], ['#3a5a4a','#1a3a2a'],
+    ['#5a3a4a','#3a1a2a'], ['#4a4a3a','#2a2a1a'], ['#3a3a5a','#1a1a3a'],
+    ['#3a4a4a','#1a2a2a'], ['#6a3a3a','#3a1a1a'], ['#4a3a3a','#2a1a1a'],
+    ['#5a5a3a','#3a3a1a'], ['#2a3a4a','#0a1a2a'], ['#4a5a3a','#2a3a1a']
+];
+function makeBk() {
+    const [c1, c2] = bookPalette[Math.floor(Math.random() * bookPalette.length)];
+    const w = Math.floor(Math.random() * 8 + 18);
+    const h = Math.floor(Math.random() * 18 + 110);
+    const b = document.createElement('div');
+    b.className = 'bk';
+    b.style.cssText = `--c1:${c1};--c2:${c2};--w:${w}px;--h:${h}px`;
+    return b;
+}
+const shelfTop = document.getElementById('shelfTop');
+const shelfBottom = document.getElementById('shelfBottom');
+// fill top shelf with books and inject "our book" in the middle
+for (let i = 0; i < 14; i++) shelfTop.appendChild(makeBk());
+const ourBookEl = document.createElement('div');
+ourBookEl.className = 'our-book';
+ourBookEl.id = 'ourBook';
+ourBookEl.innerHTML = '<span class="spine-title">us 🌹</span>';
+shelfTop.appendChild(ourBookEl);
+for (let i = 0; i < 14; i++) shelfTop.appendChild(makeBk());
+// fill bottom shelf entirely
+for (let i = 0; i < 30; i++) shelfBottom.appendChild(makeBk());
+
+// ── LIBRARY: activate book on scroll ──
+const librarySection = document.getElementById('librarySection');
+const libObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('activate'); });
+}, { threshold: 0.15 });
+libObs.observe(librarySection);
+
+// dust motes
+const dustLayer = document.getElementById('dustLayer');
+for (let i = 0; i < 60; i++) {
+    const d = document.createElement('div');
+    d.classList.add('dust-mote');
+    d.style.left = Math.random() * 100 + '%';
+    d.style.animationDuration = (Math.random() * 18 + 14) + 's';
+    d.style.animationDelay = (Math.random() * 12) + 's';
+    dustLayer.appendChild(d);
+}
+
+// magical sparkles floating around the library section
+function spawnLibrarySpark() {
+    if (!librarySection.classList.contains('activate')) return;
+    const sp = document.createElement('div');
+    sp.classList.add('magic-spark');
+    const rect = librarySection.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    sp.style.left = (5 + Math.random() * 90) + '%';
+    sp.style.top  = (20 + Math.random() * 70) + '%';
+    sp.style.setProperty('--dx', ((Math.random()-0.5) * 120) + 'px');
+    sp.style.setProperty('--dy', (-Math.random() * 140 - 30) + 'px');
+    sp.style.animationDuration = (Math.random() * 4 + 4) + 's';
+    librarySection.appendChild(sp);
+    setTimeout(() => sp.remove(), 10000);
+}
+setInterval(spawnLibrarySpark, 600);
+
+// ── BOOK PAGES (the love letter, chapter-style) ──
+const pages = [
+    {
+        chapter: 'chapter one',
+        heading: 'the first time',
+        tint: '#fff0f3',
+        accent: '#c44e6a',
+        emoji: '🌸',
+        text: [
+            'when we first met i fell for you and your amazing looks',
+            'and the more i got to know you the more i fell in love with you and your personality and the amazing person you are',
+            'you were the missing piece to me',
+            'you made me so happy and you still do'
+        ]
+    },
+    {
+        chapter: 'chapter two',
+        heading: 'the little things',
+        tint: '#fff8d6',
+        accent: '#b8881a',
+        emoji: '✨',
+        text: [
+            'you loved my golden glasses you used to tell me they made me look handsome and i wore them more just because of you',
+            'the day we first sat at lunch together i couldnt shut up about the creed cologne i had on',
+            'you laughed at me but i could tell you didnt mind',
+            'then you told me about your one million royal and i knew right then i had to start using it just to smell like something you loved',
+            'the first time i ever called you beautiful was the day your mom yelled at you on the phone',
+            'you cried and i felt like i was the one being yelled at',
+            'all i wanted to do was hold you and tell you you were beautiful and so i did',
+            'and i meant every single word'
+        ]
+    },
+    {
+        chapter: 'chapter three',
+        heading: 'always on call',
+        tint: '#ece4ff',
+        accent: '#5e3aa8',
+        emoji: '📞',
+        text: [
+            'you used to make me play the most boring games on roblox just so we could stay on call',
+            'i hated those games but i loved every second because i was with you',
+            'so one day i made you a whole game on roblox myself just for you',
+            'it wasnt much but i remember how happy you sounded when you actually played it',
+            'the late nights on call our 67 era our stupid little jokes',
+            'we built a whole world together inside our phones',
+            'and i never wanted to hang up first'
+        ]
+    },
+    {
+        chapter: 'chapter four',
+        heading: 'the soft moments',
+        tint: '#ffe8d4',
+        accent: '#c4642a',
+        emoji: '🤍',
+        text: [
+            'the first time we held hands my whole heart just melted',
+            'i remember exactly how warm your hand felt and how scared i was to ever let go',
+            'the days i would run to 7/11 and come late to class just to grab you hot fries',
+            'because i knew you loved them',
+            'and your face every time i handed them to you was worth every single detention',
+            'the day you dyed your hair black i didnt say anything at first but you looked so pretty',
+            'you always did'
+        ]
+    },
+    {
+        chapter: 'chapter five',
+        heading: 'everything we had',
+        tint: '#dde8ff',
+        accent: '#3a5aa8',
+        emoji: '🌊',
+        text: [
+            'from the days on shuttle to the long calls and everything we been through',
+            'the tests the meals we had our cute little dates',
+            'our first kiss to our last',
+            'our love notes our days we played laughed cried and stayed up together',
+            'through it all we stayed together and man did i love every second of it'
+        ]
+    },
+    {
+        chapter: 'chapter six',
+        heading: 'how you changed me',
+        tint: '#e0f5e0',
+        accent: '#3a7c3a',
+        emoji: '🌿',
+        text: [
+            'you gave me some of the happiest moments of my life',
+            'and i dont think you even realize how much you changed me',
+            'you made my bad days feel okay and you made me feel loved in a way i never felt before',
+            'every little thing with you meant something to me even the smallest moments',
+            'i still think about all the memories we made and all the times we looked at each other and smiled for no reason because just being around you made me happy'
+        ]
+    },
+    {
+        chapter: 'chapter seven',
+        heading: 'i am so sorry',
+        tint: '#dde0ea',
+        accent: '#4a5a72',
+        emoji: '🕯️',
+        text: [
+            'and im sorry',
+            'im sorry for every bad thing i said every broken promise every lie',
+            'every time i hurt you every time i made you cry every time i let you down',
+            'and every moment i didnt treat you the way you deserved',
+            'im sorry for every time i was distant when you needed me close',
+            'im sorry for every time i raised my voice when you needed softness',
+            'im sorry for the words i couldnt take back and the moments i wish i could rewrite',
+            'im sorry for the silences when you needed me to say something',
+            'and im sorry for the things i said when i should have stayed quiet',
+            'im sorry for not being the version of me you fell for every single day',
+            'you deserved a softer love than the one i gave you',
+            'you deserved someone who listened more and reacted less',
+            'someone who chose your peace over his own pride',
+            'someone who knew how to fight for you instead of with you',
+            'you deserved better than that and i hate knowing i caused you pain',
+            'because the truth is i never wanted to hurt you',
+            'i never wanted us to end like this'
+        ]
+    },
+    {
+        chapter: 'chapter eight',
+        heading: 'the tears and the pain',
+        tint: '#e8d4d0',
+        accent: '#7a3a3a',
+        emoji: '💧',
+        text: [
+            'the days that caused us tears and pain',
+            'the fights neither of us really meant',
+            'the words we both threw that landed harder than we wanted',
+            'the silence after that hurt even more',
+            'it sucks that it has to end like this',
+            'it really really does',
+            'two people who loved each other this much shouldnt hurt this much',
+            'but here we are',
+            'and even now even hurting i still love you',
+            'i think a part of me always will'
+        ]
+    },
+    {
+        chapter: 'chapter nine',
+        heading: 'thank you betssy',
+        tint: '#ffd6c4',
+        accent: '#9e2a3a',
+        emoji: '🌹',
+        text: [
+            'i know i made mistakes and i know i cant change the past',
+            'but if i could go back i would fix so many things',
+            'i would love you better talk to you better and treat your heart more carefully',
+            'because you were never just another person to me',
+            'you were my person',
+            'and losing you hurts more than i can explain',
+            'no matter what happens from here i will always love you',
+            'thank you for every memory every laugh every hug every kiss every late night call',
+            'thank you for every hot fry every boring roblox game every long talk that ran past sunrise',
+            'thank you for loving me even when i made it hard',
+            'and thank you for being part of my life',
+            'because ill never forget you betssy'
+        ],
+        sign: 'always yours 🌹'
+    }
+];
+
+const pageLeftContent  = document.querySelector('#pageLeft .page-content');
+const pageRightContent = document.querySelector('#pageRight .page-content');
+const pageLeftNum  = document.querySelector('#pageLeft .page-num');
+const pageRightNum = document.querySelector('#pageRight .page-num');
+const pageIndicator = document.getElementById('pageIndicator');
+const prevBtn = document.getElementById('prevPage');
+const nextBtn = document.getElementById('nextPage');
+let currentSpread = 0; // 0..pages.length-1 (one chapter per spread, split across left/right)
+
+function renderSpread(i) {
+    const p = pages[i];
+    const half = Math.ceil(p.text.length / 2);
+    const leftLines = p.text.slice(0, half);
+    const rightLines = p.text.slice(half);
+
+    // apply per-chapter tint & accent
+    const openBook = document.getElementById('openBook');
+    openBook.style.setProperty('--page-tint', p.tint);
+    openBook.style.setProperty('--page-accent', p.accent);
+    openBook.style.setProperty('--page-emoji', `"${p.emoji}"`);
+
+    pageLeftContent.innerHTML = `
+        <div class="page-chapter">${p.chapter}</div>
+        <div class="page-heading">${p.heading}</div>
+        ${leftLines.map(t => `<p class="page-text">${t}</p>`).join('')}
+    `;
+    pageRightContent.innerHTML = `
+        ${rightLines.map(t => `<p class="page-text">${t}</p>`).join('')}
+        ${p.sign ? `<div class="page-sig">${p.sign}</div>` : ''}
+    `;
+
+    pageLeftNum.textContent  = `— ${i*2 + 1} —`;
+    pageRightNum.textContent = `— ${i*2 + 2} —`;
+    pageIndicator.textContent = `${i + 1} / ${pages.length}`;
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === pages.length - 1;
+
+    // page flip animation (subtle 3D curl)
+    [pageLeftContent, pageRightContent].forEach((el, idx) => {
+        el.animate([
+            { opacity: 0, transform: `translateY(8px) rotateY(${idx === 0 ? -8 : 8}deg)` },
+            { opacity: 1, transform: 'translateY(0) rotateY(0)' }
+        ], { duration: 700, easing: 'ease-out' });
+    });
+
+    // sparkle burst on page turn
+    const r = openBook.getBoundingClientRect();
+    for (let k = 0; k < 8; k++) {
+        const s = document.createElement('div');
+        s.textContent = ['✨','♡','✦','⋆'][Math.floor(Math.random()*4)];
+        s.style.cssText = `position:fixed;left:${r.left+r.width/2}px;top:${r.top+r.height/2}px;font-size:1.4rem;pointer-events:none;z-index:9999;color:${p.accent}`;
+        document.body.appendChild(s);
+        const angle = (Math.PI * 2 * k) / 8;
+        const dist = 100 + Math.random()*60;
+        s.animate([
+            { transform: 'translate(0,0) scale(1)', opacity: 1 },
+            { transform: `translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) scale(0.3)`, opacity: 0 }
+        ], { duration: 1100, easing: 'ease-out' });
+        setTimeout(() => s.remove(), 1100);
+    }
+}
+
+prevBtn.addEventListener('click', () => { if (currentSpread > 0) { currentSpread--; renderSpread(currentSpread); } });
+nextBtn.addEventListener('click', () => { if (currentSpread < pages.length - 1) { currentSpread++; renderSpread(currentSpread); } });
+
+renderSpread(0);
+
+// ── Click hearts ──
+const emojis = ['💕','💗','💖','❤️','🌹','🌸','🌼','✨','💓','🌺'];
+const s = document.createElement('style');
+s.textContent = `@keyframes ch{0%{opacity:1;transform:translateY(0) scale(.8)}100%{opacity:0;transform:translateY(-90px) scale(1.6)}}`;
+document.head.appendChild(s);
+document.addEventListener('click', e => {
+    const h = document.createElement('div');
+    h.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    h.style.cssText = `position:fixed;left:${e.clientX-10}px;top:${e.clientY-10}px;font-size:1.6rem;pointer-events:none;z-index:9999;animation:ch 1.3s ease forwards`;
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1300);
+});
+
+// ── SECRET HEART (click 5 times to unlock) ──
+const secretHeart = document.getElementById('secretHeart');
+const secretReveal = document.getElementById('secretReveal');
+let secretCount = 0;
+let secretTimer = null;
+secretHeart.addEventListener('click', e => {
+    e.stopPropagation();
+    secretCount++;
+    secretHeart.classList.remove('glow');
+    void secretHeart.offsetWidth;
+    secretHeart.classList.add('glow');
+
+    // visual feedback - sparkle burst
+    for (let i = 0; i < 6; i++) {
+        const sp = document.createElement('div');
+        sp.textContent = ['✨','💗','🌸','♡'][Math.floor(Math.random()*4)];
+        const rect = secretHeart.getBoundingClientRect();
+        sp.style.cssText = `position:fixed;left:${rect.left+rect.width/2}px;top:${rect.top+rect.height/2}px;font-size:1.4rem;pointer-events:none;z-index:9999`;
+        document.body.appendChild(sp);
+        const angle = (Math.PI * 2 * i) / 6;
+        const dist = 60;
+        sp.animate([
+            { transform: 'translate(0,0) scale(1)', opacity: 1 },
+            { transform: `translate(${Math.cos(angle)*dist}px,${Math.sin(angle)*dist}px) scale(0.3)`, opacity: 0 }
+        ], { duration: 900, easing: 'ease-out' });
+        setTimeout(() => sp.remove(), 900);
+    }
+
+    // reset count if inactive
+    clearTimeout(secretTimer);
+    secretTimer = setTimeout(() => { secretCount = 0; }, 3000);
+
+    if (secretCount >= 5) {
+        secretReveal.classList.add('show');
+        secretCount = 0;
+    }
+});
+
+// ── LOADER FADE ──
+window.addEventListener('load', () => {
+    setTimeout(() => document.getElementById('pageLoader').classList.add('hide'), 1000);
+});
+</script>
+<script src="track.js"></script>
+</body>
+</html>

@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>omar.admin</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background: #000;
+    color: #0f0;
+    font-family: 'Courier New', Consolas, monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* matrix scanline texture */
+body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+        repeating-linear-gradient(0deg,
+            transparent 0px, transparent 2px,
+            rgba(0,255,0,0.02) 2px, rgba(0,255,0,0.02) 3px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ── LOADING SCREEN ── */
+#loader {
+    position: fixed; inset: 0;
+    background: #000;
+    z-index: 9999;
+    display: flex;
+    align-items: center; justify-content: center;
+    flex-direction: column;
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+#loader.hide { opacity: 0; visibility: hidden; }
+
+.update-badge {
+    border: 2px solid #0f0;
+    padding: 5px 12px;
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    color: #0f0;
+    margin-bottom: 30px;
+    animation: badgeBlink 1.4s ease infinite;
+}
+@keyframes badgeBlink {
+    0%,49% { opacity: 1; }
+    50%,100% { opacity: 0.2; }
+}
+
+.update-title {
+    font-size: clamp(2rem, 7vw, 4rem);
+    letter-spacing: 8px;
+    color: #0f0;
+    text-shadow: 0 0 20px rgba(0,255,0,0.6);
+    margin-bottom: 30px;
+    font-weight: bold;
+}
+
+.update-bar {
+    width: 280px;
+    height: 18px;
+    border: 1px solid #0f0;
+    padding: 2px;
+    margin-bottom: 14px;
+}
+.update-fill {
+    height: 100%;
+    background: #0f0;
+    width: 0%;
+    box-shadow: 0 0 12px #0f0;
+    animation: barFill 2.5s ease-out forwards;
+}
+@keyframes barFill {
+    0%   { width: 0%; }
+    10%  { width: 8%; }
+    30%  { width: 35%; }
+    55%  { width: 60%; }
+    78%  { width: 78%; }
+    100% { width: 100%; }
+}
+
+.update-log {
+    font-size: 0.85rem;
+    color: #0a8;
+    line-height: 1.6;
+    width: 280px;
+    height: 60px;
+    overflow: hidden;
+}
+.update-log div { animation: typeIn 0.3s ease forwards; opacity: 0; }
+@keyframes typeIn { to { opacity: 1; } }
+
+/* ── DASHBOARD ── */
+.dash {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 24px 60px;
+    position: relative; z-index: 2;
+}
+
+header.hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #0f0;
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.hdr-left .label {
+    font-size: 0.7rem;
+    color: #0a8;
+    letter-spacing: 3px;
+}
+.hdr-left h1 {
+    font-size: 1.8rem;
+    color: #0f0;
+    letter-spacing: 6px;
+    text-shadow: 0 0 12px rgba(0,255,0,0.5);
+}
+.hdr-right {
+    display: flex; gap: 10px;
+}
+.btn {
+    background: transparent;
+    border: 1px solid #0f0;
+    color: #0f0;
+    padding: 8px 16px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    letter-spacing: 2px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.btn:hover { background: #0f0; color: #000; }
+.btn.danger { border-color: #f44; color: #f44; }
+.btn.danger:hover { background: #f44; color: #000; }
+
+/* ── STATS CARDS ── */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+}
+.stat {
+    border: 1px solid #0a4;
+    padding: 16px;
+    background: rgba(0,255,0,0.02);
+    position: relative;
+}
+.stat-label {
+    font-size: 0.7rem;
+    color: #0a8;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.stat-val {
+    font-size: 1.8rem;
+    color: #0f0;
+    font-weight: bold;
+}
+.stat-sub {
+    font-size: 0.7rem;
+    color: #066;
+    margin-top: 4px;
+}
+
+/* ── SECTION ── */
+.section {
+    border: 1px solid #0a4;
+    margin-bottom: 24px;
+    background: rgba(0,255,0,0.015);
+}
+.section-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid #0a4;
+    font-size: 0.85rem;
+    letter-spacing: 4px;
+    color: #0a8;
+    text-transform: uppercase;
+    background: rgba(0,255,0,0.03);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.section-head .count {
+    color: #0f0;
+    font-size: 0.8rem;
+}
+.section-body {
+    padding: 14px 16px;
+    font-size: 0.9rem;
+    max-height: 500px;
+    overflow-y: auto;
+}
+.section-body::-webkit-scrollbar { width: 6px; }
+.section-body::-webkit-scrollbar-thumb { background: #0a4; }
+
+/* tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+th {
+    text-align: left;
+    color: #0a8;
+    padding: 8px;
+    border-bottom: 1px solid #0a4;
+    font-weight: normal;
+    letter-spacing: 2px;
+}
+td {
+    padding: 8px;
+    color: #0d0;
+    border-bottom: 1px dashed rgba(0,255,0,0.08);
+    vertical-align: top;
+}
+tr:hover td { background: rgba(0,255,0,0.05); }
+
+/* event log */
+.event-row {
+    display: grid;
+    grid-template-columns: 110px 130px 130px 1fr;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(0,255,0,0.06);
+    font-size: 0.82rem;
+    align-items: center;
+}
+.event-row:hover { background: rgba(0,255,0,0.04); }
+.ev-time { color: #066; }
+.ev-type { color: #0f0; }
+.ev-page { color: #0a8; }
+.ev-det  { color: #0c0; overflow: hidden; text-overflow: ellipsis; }
+
+/* session card */
+.session-card {
+    border: 1px solid #0a4;
+    padding: 14px;
+    margin-bottom: 12px;
+    background: rgba(0,255,0,0.02);
+}
+.sc-top {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.sc-id {
+    color: #0a8;
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+}
+.sc-when {
+    color: #066;
+    font-size: 0.75rem;
+}
+.sc-duration {
+    color: #0f0;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+.sc-pages {
+    font-size: 0.82rem;
+    color: #0d0;
+    margin-top: 4px;
+}
+.sc-ua {
+    font-size: 0.7rem;
+    color: #055;
+    margin-top: 4px;
+    word-break: break-all;
+}
+.sc-path {
+    font-size: 0.78rem;
+    color: #088;
+    margin-top: 6px;
+    line-height: 1.6;
+}
+.sc-path span {
+    background: rgba(0,255,0,0.05);
+    padding: 1px 6px;
+    margin-right: 4px;
+    border-radius: 2px;
+}
+
+.empty {
+    color: #044;
+    font-style: italic;
+    text-align: center;
+    padding: 20px;
+}
+
+/* responsive tweaks */
+@media (max-width: 700px) {
+    .event-row {
+        grid-template-columns: 80px 1fr;
+    }
+    .ev-page { display: none; }
+}
+
+/* terminal cursor */
+.blink::after {
+    content: '_';
+    animation: blink 1s steps(1) infinite;
+    color: #0f0;
+}
+@keyframes blink {
+    50% { opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+    <div class="update-badge">SYSTEM</div>
+    <div class="update-title blink">NEW UPDATE</div>
+    <div class="update-bar"><div class="update-fill"></div></div>
+    <div class="update-log" id="updateLog"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash">
+    <header class="hdr">
+        <div class="hdr-left">
+            <div class="label">> ROOT.SIGMA.OMAR</div>
+            <h1>ADMIN PANEL</h1>
+        </div>
+        <div class="hdr-right">
+            <button class="btn" id="refreshBtn">↻ REFRESH CLOUD</button>
+            <a href="index.html" class="btn">EXIT</a>
+            <button class="btn danger" id="clearBtn">CLEAR ALL DATA</button>
+        </div>
+    </header>
+
+    <!-- CLOUD STATUS -->
+    <div id="cloudStatus"></div>
+
+    <!-- STATS -->
+    <div class="stat-grid" id="statGrid"></div>
+
+    <!-- VISITORS -->
+    <div class="section">
+        <div class="section-head">
+            visitors
+            <span class="count" id="vcount"></span>
+        </div>
+        <div class="section-body" id="visitorsBody"></div>
+    </div>
+
+    <!-- SESSIONS -->
+    <div class="section">
+        <div class="section-head">
+            sessions
+            <span class="count" id="scount"></span>
+        </div>
+        <div class="section-body" id="sessionsBody"></div>
+    </div>
+
+    <!-- LETTERS / OPENED ITEMS -->
+    <div class="section">
+        <div class="section-head">
+            letters &amp; secrets accessed
+            <span class="count" id="lcount"></span>
+        </div>
+        <div class="section-body" id="lettersBody"></div>
+    </div>
+
+    <!-- BUTTONS PRESSED -->
+    <div class="section">
+        <div class="section-head">
+            buttons pressed
+            <span class="count" id="bcount"></span>
+        </div>
+        <div class="section-body" id="buttonsBody"></div>
+    </div>
+
+    <!-- EVENT LOG -->
+    <div class="section">
+        <div class="section-head">
+            full event log (most recent first)
+            <span class="count" id="ecount"></span>
+        </div>
+        <div class="section-body" id="eventsBody"></div>
+    </div>
+</div>
+
+<script>
+// ── ACCESS CHECK ──
+if (sessionStorage.getItem('omar_admin_ok') !== '1') {
+    // require password if you landed here directly
+    const pwd = prompt('🔐 enter password');
+    if (pwd === 'progamer12') sessionStorage.setItem('omar_admin_ok', '1');
+    else { window.location.href = 'index.html'; }
+}
+
+// ── CLOUD CONFIG (mirrored from track.js) ──
+const CLOUD_URL = (window.OmarTracker && window.OmarTracker.CLOUD_URL) || '';
+
+// ── LOCAL DATA ──
+function loadLocalData() {
+    try { return JSON.parse(localStorage.getItem('omar_tracker_v1')) || { events: [], sessions: {}, visitors: {} }; }
+    catch (e) { return { events: [], sessions: {}, visitors: {} }; }
+}
+
+// ── CLOUD DATA ──
+let cloudData = null;
+let cloudStatus = 'unset'; // unset | loading | ok | error
+async function loadCloudData() {
+    if (!CLOUD_URL) { cloudStatus = 'unset'; return null; }
+    cloudStatus = 'loading';
+    try {
+        const [eR, sR, vR] = await Promise.all([
+            fetch(`${CLOUD_URL}/events.json`),
+            fetch(`${CLOUD_URL}/sessions.json`),
+            fetch(`${CLOUD_URL}/visitors.json`)
+        ]);
+        const eventsObj   = (await eR.json()) || {};
+        const sessionsObj = (await sR.json()) || {};
+        const visitorsObj = (await vR.json()) || {};
+        cloudStatus = 'ok';
+        return {
+            events: Object.values(eventsObj),
+            sessions: sessionsObj,
+            visitors: visitorsObj
+        };
+    } catch (e) {
+        cloudStatus = 'error';
+        return null;
+    }
+}
+
+// merge cloud + local (dedupe by signature)
+function mergeData(a, b) {
+    if (!a) return b;
+    if (!b) return a;
+    const seen = new Set();
+    const events = [];
+    [...(a.events||[]), ...(b.events||[])].forEach(e => {
+        const k = `${e.t}-${e.visitor}-${e.type}-${e.page}`;
+        if (!seen.has(k)) { seen.add(k); events.push(e); }
+    });
+    events.sort((x,y) => x.t - y.t);
+    return {
+        events,
+        sessions: { ...(a.sessions||{}), ...(b.sessions||{}) },
+        visitors: { ...(a.visitors||{}), ...(b.visitors||{}) }
+    };
+}
+
+async function loadData() {
+    const local = loadLocalData();
+    if (!CLOUD_URL) return local;
+    if (cloudData === null) cloudData = await loadCloudData();
+    return mergeData(cloudData, local);
+}
+
+// ── HELPERS ──
+function fmtTime(ms) {
+    if (!ms) return '—';
+    if (ms < 1000) return ms + 'ms';
+    const s = Math.round(ms / 1000);
+    if (s < 60) return s + 's';
+    const m = Math.floor(s / 60);
+    const rs = s % 60;
+    if (m < 60) return `${m}m ${rs}s`;
+    const h = Math.floor(m / 60);
+    return `${h}h ${m%60}m`;
+}
+function fmtAgo(t) {
+    if (!t) return '—';
+    const diff = Date.now() - t;
+    if (diff < 60000) return Math.floor(diff/1000) + 's ago';
+    if (diff < 3600000) return Math.floor(diff/60000) + 'm ago';
+    if (diff < 86400000) return Math.floor(diff/3600000) + 'h ago';
+    return Math.floor(diff/86400000) + 'd ago';
+}
+function fmtDateTime(t) {
+    if (!t) return '—';
+    const d = new Date(t);
+    return d.toLocaleString();
+}
+function uaShort(ua) {
+    if (!ua) return '?';
+    if (/iPhone/i.test(ua)) return '📱 iPhone';
+    if (/iPad/i.test(ua))   return '📱 iPad';
+    if (/Android/i.test(ua)) return '📱 Android';
+    if (/Mac/i.test(ua))    return '💻 Mac';
+    if (/Windows/i.test(ua)) return '💻 Windows';
+    if (/Linux/i.test(ua))  return '💻 Linux';
+    return '? device';
+}
+
+// ── RENDER ──
+async function render() {
+    const d = await loadData();
+    renderCloudStatus();
+
+    // ── stats ──
+    const totalEvents = d.events.length;
+    const totalSessions = Object.keys(d.sessions).length;
+    const totalVisitors = Object.keys(d.visitors).length;
+    const pageVisits = d.events.filter(e => e.type === 'page_visit').length;
+
+    // total time on site
+    let totalTime = 0;
+    d.events.forEach(e => { if (e.type === 'page_time') totalTime += (e.details.duration_ms || 0); });
+
+    // letters / secrets
+    const letterEvents = d.events.filter(e =>
+        ['letter_opened','secret_letter_read','draft_read','secret_heart_click'].includes(e.type)
+    );
+    // buttons
+    const buttonEvents = d.events.filter(e =>
+        ['jar_pulled','coin_flipped','candle_toggled','map_pin','song_played','explore_card','moon_to_firsttext'].includes(e.type)
+    );
+
+    document.getElementById('statGrid').innerHTML = `
+        <div class="stat">
+            <div class="stat-label">total visitors</div>
+            <div class="stat-val">${totalVisitors}</div>
+            <div class="stat-sub">unique browsers</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">sessions</div>
+            <div class="stat-val">${totalSessions}</div>
+            <div class="stat-sub">visit instances</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">page visits</div>
+            <div class="stat-val">${pageVisits}</div>
+            <div class="stat-sub">all pages</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">time on site</div>
+            <div class="stat-val">${fmtTime(totalTime)}</div>
+            <div class="stat-sub">cumulative</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">letters opened</div>
+            <div class="stat-val">${letterEvents.length}</div>
+            <div class="stat-sub">all secrets</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">buttons pressed</div>
+            <div class="stat-val">${buttonEvents.length}</div>
+            <div class="stat-sub">interactions</div>
+        </div>
+    `;
+
+    // ── visitors ──
+    const visitors = Object.values(d.visitors).sort((a,b) => (b.lastSeen||0) - (a.lastSeen||0));
+    document.getElementById('vcount').textContent = `[${visitors.length}]`;
+    if (!visitors.length) {
+        document.getElementById('visitorsBody').innerHTML = '<div class="empty">no visitors yet</div>';
+    } else {
+        let html = '<table><thead><tr><th>id</th><th>first seen</th><th>last seen</th><th>sessions</th></tr></thead><tbody>';
+        visitors.forEach(v => {
+            html += `<tr>
+                <td>${v.id}</td>
+                <td>${fmtDateTime(v.firstSeen)}</td>
+                <td>${fmtAgo(v.lastSeen)}</td>
+                <td>${v.sessions || 1}</td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('visitorsBody').innerHTML = html;
+    }
+
+    // ── sessions ──
+    const sessions = Object.values(d.sessions).sort((a,b) => (b.start||0) - (a.start||0));
+    document.getElementById('scount').textContent = `[${sessions.length}]`;
+    if (!sessions.length) {
+        document.getElementById('sessionsBody').innerHTML = '<div class="empty">no sessions yet</div>';
+    } else {
+        let html = '';
+        sessions.forEach(s => {
+            const dur = (s.lastActivity || s.start) - s.start;
+            const path = (s.pagesOrder || []).map(p => `<span>${p}</span>`).join('→ ');
+            html += `<div class="session-card">
+                <div class="sc-top">
+                    <div>
+                        <div class="sc-id">${s.id} · visitor ${s.visitor}</div>
+                        <div class="sc-when">started ${fmtDateTime(s.start)}</div>
+                    </div>
+                    <div>
+                        <div class="sc-duration">${fmtTime(dur)}</div>
+                        <div class="sc-when">${fmtAgo(s.lastActivity || s.start)}</div>
+                    </div>
+                </div>
+                <div class="sc-pages">${uaShort(s.ua)} · ${s.screen||'?'} · ${s.lang||''}</div>
+                <div class="sc-path">${path || '<i>no pages</i>'}</div>
+            </div>`;
+        });
+        document.getElementById('sessionsBody').innerHTML = html;
+    }
+
+    // ── letters ──
+    document.getElementById('lcount').textContent = `[${letterEvents.length}]`;
+    if (!letterEvents.length) {
+        document.getElementById('lettersBody').innerHTML = '<div class="empty">no letters opened yet</div>';
+    } else {
+        let html = '<table><thead><tr><th>when</th><th>type</th><th>which</th><th>session</th></tr></thead><tbody>';
+        letterEvents.slice().reverse().forEach(e => {
+            const which = e.details?.which || e.details?.time || (e.type === 'secret_letter_read' ? 'secret letter' : e.type === 'secret_heart_click' ? '💖 footer heart' : '?');
+            html += `<tr>
+                <td>${fmtAgo(e.t)}</td>
+                <td>${e.type.replace(/_/g,' ')}</td>
+                <td>${which}</td>
+                <td>${e.session}</td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('lettersBody').innerHTML = html;
+    }
+
+    // ── buttons ──
+    document.getElementById('bcount').textContent = `[${buttonEvents.length}]`;
+    if (!buttonEvents.length) {
+        document.getElementById('buttonsBody').innerHTML = '<div class="empty">no buttons pressed yet</div>';
+    } else {
+        // group by type
+        const grouped = {};
+        buttonEvents.forEach(e => {
+            grouped[e.type] = grouped[e.type] || [];
+            grouped[e.type].push(e);
+        });
+        let html = '<table><thead><tr><th>action</th><th>count</th><th>last details</th><th>last time</th></tr></thead><tbody>';
+        Object.entries(grouped).sort((a,b) => b[1].length - a[1].length).forEach(([type, evs]) => {
+            const last = evs[evs.length - 1];
+            const det = last.details ? Object.entries(last.details).map(([k,v]) => `${k}:${v}`).join(', ') : '';
+            html += `<tr>
+                <td>${type.replace(/_/g,' ')}</td>
+                <td>${evs.length}</td>
+                <td>${det}</td>
+                <td>${fmtAgo(last.t)}</td>
+            </tr>`;
+        });
+        html += '</tbody></table>';
+        document.getElementById('buttonsBody').innerHTML = html;
+    }
+
+    // ── event log ──
+    document.getElementById('ecount').textContent = `[${d.events.length}]`;
+    const recent = d.events.slice().reverse().slice(0, 200);
+    if (!recent.length) {
+        document.getElementById('eventsBody').innerHTML = '<div class="empty">no events yet</div>';
+    } else {
+        let html = '<div class="event-row" style="color:#055;font-weight:bold;border-bottom:1px solid #0f0"><div>WHEN</div><div>TYPE</div><div>PAGE</div><div>DETAILS</div></div>';
+        recent.forEach(e => {
+            const det = e.details ? Object.entries(e.details).map(([k,v]) => {
+                let val = String(v);
+                if (k === 'duration_ms') val = fmtTime(v);
+                if (val.length > 40) val = val.slice(0,40) + '…';
+                return `${k}:${val}`;
+            }).join(' · ') : '';
+            html += `<div class="event-row">
+                <div class="ev-time">${fmtAgo(e.t)}</div>
+                <div class="ev-type">${e.type}</div>
+                <div class="ev-page">${e.page}</div>
+                <div class="ev-det">${det}</div>
+            </div>`;
+        });
+        document.getElementById('eventsBody').innerHTML = html;
+    }
+}
+
+// ── cloud status banner ──
+function renderCloudStatus() {
+    const el = document.getElementById('cloudStatus');
+    if (!el) return;
+    if (!CLOUD_URL) {
+        el.style.display = 'block';
+        el.innerHTML = `
+            <div style="border:1px solid #fa0;background:rgba(255,170,0,0.06);padding:14px 18px;margin-bottom:20px;color:#fc8;font-size:0.88rem;line-height:1.6;">
+                <div style="color:#fa0;letter-spacing:3px;margin-bottom:8px;font-size:0.8rem;">⚠ CLOUD SYNC NOT CONFIGURED · LOCAL DEVICE ONLY</div>
+                <div style="color:#fc8;">to see activity from <b>every device</b> (her phone, her laptop, anywhere) — set up a free firebase database in ~3 min:</div>
+                <ol style="margin-top:10px;margin-left:22px;color:#dc8;">
+                    <li>go to <span style="color:#0f0">firebase.google.com</span> → click <b>get started</b></li>
+                    <li>add project (name it anything · accept defaults · skip analytics)</li>
+                    <li>in the left menu: <b>build → realtime database → create database</b></li>
+                    <li>pick any location · choose <b>start in test mode</b> · enable</li>
+                    <li>copy the URL at the top of the page (looks like <span style="color:#0f0">https://yourproject-default-rtdb.firebaseio.com</span>)</li>
+                    <li>open <span style="color:#0f0">track.js</span> on your computer, find <span style="color:#0f0">CLOUD_URL = ''</span> near the top, paste the URL inside the quotes</li>
+                    <li>save and reload · done forever</li>
+                </ol>
+                <div style="margin-top:10px;color:#a85;font-size:0.78rem;">test-mode rules expire after 30 days — when that happens, go to <b>realtime database → rules</b> and set <span style="color:#0f0">.read</span> and <span style="color:#0f0">.write</span> to <span style="color:#0f0">true</span> permanently</div>
+            </div>`;
+    } else if (cloudStatus === 'ok') {
+        el.style.display = 'block';
+        el.innerHTML = `<div style="border:1px solid #0f0;background:rgba(0,255,0,0.04);padding:10px 16px;margin-bottom:20px;color:#0f0;font-size:0.85rem;letter-spacing:2px;">☁ CLOUD SYNC LIVE · seeing all devices · ${CLOUD_URL.replace(/^https:\/\//,'').slice(0,40)}…</div>`;
+    } else if (cloudStatus === 'error') {
+        el.style.display = 'block';
+        el.innerHTML = `<div style="border:1px solid #f44;background:rgba(255,0,0,0.04);padding:10px 16px;margin-bottom:20px;color:#f88;font-size:0.85rem;">⚠ cloud unreachable · check URL or firebase rules · showing local-only</div>`;
+    } else {
+        el.style.display = 'block';
+        el.innerHTML = `<div style="color:#0a8;padding:10px 0;font-size:0.85rem;">☁ connecting to cloud…</div>`;
+    }
+}
+
+// ── clear ──
+document.getElementById('clearBtn').addEventListener('click', async () => {
+    if (!confirm('really nuke all tracking data?')) return;
+    localStorage.removeItem('omar_tracker_v1');
+    localStorage.removeItem('omar_visitor_id');
+    if (CLOUD_URL && confirm('also wipe cloud data (every device)?')) {
+        try {
+            await Promise.all([
+                fetch(`${CLOUD_URL}/events.json`,   { method: 'DELETE' }),
+                fetch(`${CLOUD_URL}/sessions.json`, { method: 'DELETE' }),
+                fetch(`${CLOUD_URL}/visitors.json`, { method: 'DELETE' })
+            ]);
+            cloudData = null;
+        } catch (e) {}
+    }
+    render();
+});
+
+// manual cloud refresh
+document.getElementById('refreshBtn')?.addEventListener('click', async () => {
+    cloudData = null;
+    await render();
+});
+
+// ── update log animation ──
+const logEl = document.getElementById('updateLog');
+const lines = [
+    '> connecting...',
+    '> auth: omar.sigma OK',
+    '> loading sessions...',
+    '> indexing events...',
+    '> done.'
+];
+lines.forEach((line, i) => {
+    setTimeout(() => {
+        const div = document.createElement('div');
+        div.textContent = line;
+        logEl.appendChild(div);
+    }, 400 + i * 400);
+});
+
+// fade loader
+setTimeout(() => {
+    document.getElementById('loader').classList.add('hide');
+    render();
+}, 2600);
+
+// live refresh — pulls fresh cloud data every 5s
+setInterval(async () => {
+    if (CLOUD_URL) cloudData = await loadCloudData();
+    render();
+}, 5000);
+</script>
+</body>
+</html>
